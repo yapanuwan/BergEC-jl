@@ -25,3 +25,18 @@ get_V_matrix(V_pq, p, w) = V_pq.(p, transpose(p)) .* transpose(w)
 get_K_matrix(p, μ) = collect(Diagonal(p.*p ./ (2*μ)))
 
 get_H_matrix(V_pq, p, w, μ=0.5) = get_K_matrix(p, μ) + get_V_matrix(V_pq, p, w)
+
+function identify_pole_i(p, evals, μ=0.5)
+    mesh_Es = (p.*p) ./ (2*μ)
+    
+    current_i = 0
+    current_min_ΔE = -1.0
+    for i in eachindex(evals)
+        min_ΔE = minimum(abs.(mesh_Es .- evals[i]))
+        if min_ΔE > current_min_ΔE
+            current_i = i
+            current_min_ΔE = min_ΔE
+        end
+    end
+    return current_i
+end
