@@ -40,3 +40,9 @@ function identify_pole_i(p, evals, μ=0.5)
     end
     return current_i
 end
+
+function quick_pole_E(V_pq, μ=0.5; cs_angle=0.5, cutoff=8.0, meshpoints=256)
+    p, w = get_mesh([0, cutoff * exp(-1im * cs_angle)], meshpoints)
+    evals = eigvals(get_H_matrix(V_pq, p, w))
+    return evals[identify_pole_i(p, evals)]
+end
