@@ -1,5 +1,9 @@
 using FastGaussQuadrature
 
+# Gaussian potentials in momentum space
+g0(R, p, q) = (exp(-(1/4)*(p + q)^2*R^2)*(-1 + exp(p*q*R^2))*R)/(2*sqrt(π))
+g1(R, p, q) = (exp(-(1/4)*(p + q)^2*R^2)*(2 + p*q*R^2 + exp(p*q*R^2)*(-2 + p*q*R^2)))/(2*p*sqrt(π)*q*R)
+
 function gausslegendre_shifted(a, b, n)
     scale = (b - a) / 2
     shift = (a + b) / 2
