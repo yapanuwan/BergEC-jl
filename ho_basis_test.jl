@@ -4,7 +4,7 @@ include("ho_basis.jl")
 l = 0
 V0 = -10
 R = 1
-n_max = 10
+n_max = 20
 
 ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
