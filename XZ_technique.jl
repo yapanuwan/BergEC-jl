@@ -8,7 +8,7 @@ V1 = -8.6
 R1 = 1.75
 V2 = 3.4
 R2 = 3.2
-n_max = 20
+n_max = 30
 
 ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
