@@ -8,3 +8,5 @@ function better_sum(arr::Array{Float64})
 
     return sum(pos_arr) + sum(neg_arr)
 end
+
+better_sum(arr::Array{ComplexF64}) = better_sum(real.(arr)) + 1im * better_sum(imag.(arr))
