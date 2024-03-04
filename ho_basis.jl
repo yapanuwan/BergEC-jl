@@ -55,7 +55,7 @@ end
 
 get_V_matrix(V_l, ls, ns) = throw("unimplemented")
 
-function sp_T_matrix(ns, ls; ω=1.0)
+function sp_T_matrix(ns, ls; ω=1.0, μ=1.0)
     mat = zeros(length(ns), length(ns))
     for idx in CartesianIndices(mat)
         (i, j) = Tuple(idx)
@@ -70,7 +70,7 @@ function sp_T_matrix(ns, ls; ω=1.0)
             end
         end
     end
-    return ω .* mat
+    return (ω / μ) .* mat
 end
 
 get_H_matrix(V_l, ns, ls) = get_T_matrix(ns, ls) + get_V_matrix(V_l, ns, ls)

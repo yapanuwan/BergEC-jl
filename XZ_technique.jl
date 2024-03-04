@@ -14,7 +14,7 @@ n_max = 20
 ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
 
-T = 1/μ * sp_T_matrix(ns, ls; ω=ω)
+T = sp_T_matrix(ns, ls; ω=ω, μ=μ)
 V = V1 .* V_Gaussian.(R1, l, ns, transpose(ns); ω=ω) + V2 .* V_Gaussian.(R2, l, ns, transpose(ns); ω=ω)
 
 n_EC = 8
