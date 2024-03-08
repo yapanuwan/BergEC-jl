@@ -2,7 +2,7 @@ using LinearAlgebra, Plots
 include("ho_basis.jl")
 include("p_space.jl")
 
-ω = 0.25
+ω = 0.5 * exp(-1im * 0.3 * pi)
 μ = 0.5
 l = 0
 V1 = -8.6
