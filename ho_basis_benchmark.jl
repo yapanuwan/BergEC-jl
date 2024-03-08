@@ -15,7 +15,9 @@ ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
 
 T = sp_T_matrix(ns, ls; ω=ω, μ=μ)
-V = V1 .* V_Gaussian.(R1, l, ns, transpose(ns); ω=ω) + V2 .* V_Gaussian.(R2, l, ns, transpose(ns); ω=ω)
+
+V_l(l, n1, n2) = V1 * V_Gaussian(R1, l, n1, n2; ω=ω) + V2 * V_Gaussian(R2, l, n1, n2; ω=ω)
+V = sp_V_matrix(V_l, ns, ls; dtype=ComplexF64)
 
 cs = range(1.25, 0.25, 10)
 
@@ -24,7 +26,7 @@ bench_E = similar(cs, ComplexF64)
 
 for (j, c) in enumerate(cs)
     H = T + c .* V
-    evals = eigvals(H)
+    evals = eigvals(collect(H))
     bench_E[j] = quick_pole_E((p, q) -> c*(V1*g0(R1, p, q) + V2*g0(R2, p, q)), μ; cs_angle=0.4, meshpoints=512)
     i = argmin(abs.(evals .- bench_E[j]))
     E[j] = evals[i]

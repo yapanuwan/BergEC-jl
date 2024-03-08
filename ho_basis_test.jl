@@ -10,7 +10,10 @@ ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
 
 T = sp_T_matrix(ns, ls)
-V = V0 .* V_Gaussian.(R, l, ns, transpose(ns))
+
+V_l(l, n1, n2) = V0 * V_Gaussian(R, l, n1, n2)
+V = sp_V_matrix(V_l, ns, ls)
+
 H = T + V
 
-eigvals(H)
+eigvals(collect(H))

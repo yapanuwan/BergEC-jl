@@ -54,8 +54,6 @@ function get_2p_basis(E_max)
     return (Es, n1s, l1s, n2s, l2s)
 end
 
-get_V_matrix(V_l, ls, ns) = throw("unimplemented")
-
 function sp_T_matrix(ns, ls; ω=1.0, μ=1.0)
     mat = spzeros(length(ns), length(ns))
     for idx in CartesianIndices(mat)
@@ -72,6 +70,17 @@ function sp_T_matrix(ns, ls; ω=1.0, μ=1.0)
         end
     end
     return (ω / μ) .* mat
+end
+
+function sp_V_matrix(V_l, ns, ls; dtype=Float64)
+    mat = spzeros(dtype, length(ns), length(ns))
+    for idx in CartesianIndices(mat)
+        (i, j) = Tuple(idx)
+        if ls[i] == ls[j]
+            mat[idx] = V_l(ls[i], ns[i], ns[j])
+        end
+    end
+    return mat
 end
 
 get_H_matrix(V_l, ns, ls) = get_T_matrix(ns, ls) + get_V_matrix(V_l, ns, ls)
