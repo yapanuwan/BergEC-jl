@@ -54,9 +54,10 @@ function get_2p_basis(E_max)
     return (Es, n1s, l1s, n2s, l2s)
 end
 
-function sp_T_matrix(ns, ls; ω=1.0, μ=1.0)
+function sp_T_matrix(ns, ls; mask=trues(length(ns),length(ns)), ω=1.0, μ=1.0)
     mat = spzeros(length(ns), length(ns))
     for idx in CartesianIndices(mat)
+        if !mask[idx]; continue; end
         (i, j) = Tuple(idx)
         if ls[i] == ls[j]
             if ns[i] == ns[j]
@@ -70,9 +71,10 @@ function sp_T_matrix(ns, ls; ω=1.0, μ=1.0)
     return (ω / μ) .* mat
 end
 
-function sp_V_matrix(V_l, ns, ls; dtype=Float64)
+function sp_V_matrix(V_l, ns, ls; mask=trues(length(ns),length(ns)), dtype=Float64)
     mat = zeros(dtype, length(ns), length(ns))
     Threads.@threads for idx in CartesianIndices(mat)
+        if !mask[idx]; continue; end
         (i, j) = Tuple(idx)
         if ls[i] == ls[j]
             mat[idx] = V_l(ls[i], ns[i], ns[j])
