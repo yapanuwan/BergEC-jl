@@ -3,7 +3,7 @@ include("ho_basis.jl")
 include("p_space.jl")
 
 E_max = 20
-ω = 1.0
+ω = 0.2
 Λ = 0
 m = 1.0
 
