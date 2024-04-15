@@ -1,4 +1,8 @@
+# probably not recommended
+Project.toml
+
 # Misc
+temp/*
 scratch/*
 hpc/*
 
