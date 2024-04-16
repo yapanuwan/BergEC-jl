@@ -1,6 +1,9 @@
 # probably not recommended
 Project.toml
 
+# Compiled FORTRAN libraries
+*.so
+
 # Misc
 temp/*
 scratch/*
