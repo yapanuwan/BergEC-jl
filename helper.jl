@@ -10,3 +10,6 @@ function better_sum(arr::Array{Float64})
 end
 
 better_sum(arr::Array{ComplexF64}) = better_sum(real.(arr)) + 1im * better_sum(imag.(arr))
+
+"The triangle inequality for angular momenta"
+triangle_ineq(l1, l2, L) = abs(l1 - l2) ≤ L && L ≤ (l1 + l2)

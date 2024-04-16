@@ -36,7 +36,7 @@ function get_2p_basis(E_max)
     l2s = Int[]
 
     # E = 2*n1 + l1 + 2*n2 + l2
-    for E in 0 : 2*E_max
+    for E in 2*E_max : -2 : 0
         for n1 in 0 : E ÷ 2
             for n2 in 0 : (E - 2*n1) ÷ 2
                 for l1 in 0 : (E - 2*n1 - 2*n2)
@@ -99,7 +99,7 @@ function Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
         (i, j) = Tuple(idx)
         (Elhs, N, L, n, l) = s[i, :]
         (Erhs, n1, l1, n2, l2) = s[j, :]
-        if Elhs == Erhs
+        if Elhs == Erhs && triangle_ineq(L, l, Λ) && triangle_ineq(l1, l2, Λ)
             mat[i, j] = NuclearToolkit.HObracket_d6j(N, L, n, l, n1, l1, n2, l2, Λ, 1.0, dtri, dcgm0, d6j)
         end
     end
