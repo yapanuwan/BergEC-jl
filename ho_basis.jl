@@ -1,5 +1,4 @@
 using SparseArrays
-using NuclearToolkit
 using SpecialFunctions
 include("helper.jl")
 include("osbrackets.jl")
@@ -86,7 +85,15 @@ end
 
 function Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
     Emax = maximum(Es) ÷ 2      # TODO: Too many steps. Simplify.
-    BRAC = cal_BRAC(Emax, Λ)
+
+    ul1s = unique(l1s)
+    ul2s = unique(l2s)
+    BRACs = Matrix{Array}(undef, length(ul1s), length(ul2s))
+    for l1 in ul1s
+        for l2 in ul2s
+            BRACs[l1, l2] = cal_BRAC(Emax, Λ, l1, l2)
+        end
+    end
 
     mat = spzeros(length(Es), length(Es))
     s = hcat(Es, n1s, l1s, n2s, l2s)
@@ -96,7 +103,7 @@ function Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
         (Erhs, n1, l1, n2, l2) = s[j, :]
         if Elhs == Erhs
             phase = (-1)^(N + n + n1 + n2)
-            mat[i, j] = phase * get_bracket(BRAC, Emax, Λ, N, L, n, l, n1, l1, n2, l2)
+            mat[i, j] = phase * get_bracket(BRACs[l1, l2], Emax, Λ, N, L, n, l, n1, n2)
         end
     end
 
