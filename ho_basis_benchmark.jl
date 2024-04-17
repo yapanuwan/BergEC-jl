@@ -2,7 +2,7 @@ using LinearAlgebra, Plots
 include("ho_basis.jl")
 include("p_space.jl")
 
-ω = 0.5 * exp(-1im * 0.45 * pi)
+μω_gen = 0.5 * exp(-1im * 0.45 * pi)
 μ = 0.5
 l = 0
 V1 = -5
@@ -14,9 +14,9 @@ n_max = 15
 ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
 
-T = sp_T_matrix(ns, ls; ω=ω, μ=μ)
+T = sp_T_matrix(ns, ls; μω_gen=μω_gen, μ=μ)
 
-V_l(l, n1, n2) = V1 * V_Gaussian(R1, l, n1, n2; ω=ω) + V2 * V_Gaussian(R2, l, n1, n2; ω=ω)
+V_l(l, n1, n2) = V1 * V_Gaussian(R1, l, n1, n2; μω_gen=μω_gen) + V2 * V_Gaussian(R2, l, n1, n2; μω_gen=μω_gen)
 V = sp_V_matrix(V_l, ns, ls; dtype=ComplexF64)
 
 cs = range(1.25, 0.25, 10)
