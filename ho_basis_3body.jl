@@ -2,7 +2,7 @@ using Arpack, SparseArrays
 include("ho_basis.jl")
 include("p_space.jl")
 
-E_max = 20
+E_max = 40
 μ1ω1_gen = 1/2
 μ2ω2_gen = 2
 Λ = 0

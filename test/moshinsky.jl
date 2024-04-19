@@ -4,7 +4,7 @@ using LinearAlgebra
 
 include("../ho_basis.jl")
 
-E_max = 15
+E_max = 30
 Λ = 0
 
 println("No of threads = ", Threads.nthreads())
