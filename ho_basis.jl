@@ -71,13 +71,19 @@ function sp_T_matrix(ns, ls; mask=trues(length(ns),length(ns)), μω_gen=1.0, μ
     return (μω_gen / μ) .* mat
 end
 
-function sp_V_matrix(V_l, ns, ls; mask=trues(length(ns),length(ns)), dtype=Float64)
+function sp_V_matrix(V_l, ns, ls; mask=trues(length(ns),length(ns)), dtype=Float64, cache=fill(NaN, 1+maximum(ls), 1+maximum(ns), 1+maximum(ns)))
     mat = zeros(dtype, length(ns), length(ns))
-    Threads.@threads for idx in CartesianIndices(mat)
+    Threads.@threads for idx in CartesianIndices(mat) 
         if !mask[idx]; continue; end
         (i, j) = Tuple(idx)
         if ls[i] == ls[j]
-            mat[idx] = V_l(ls[i], ns[i], ns[j])
+            l = ls[i]
+            n1, n2 = minmax(ns[i], ns[j]) # assuming transpose symmetry
+            if isnan(cache[1+l, 1+n1, 1+n2])
+                cache[1+l, 1+n1, 1+n2] = V_l(l, n1, n2) # hopefully no race condition
+                @assert !isnan(cache[1+l, 1+n1, 1+n2]) "V matrix element returned NaN"
+            end
+            mat[idx] = cache[1+l, 1+n1, 1+n2]
         end
     end
     return sparse(mat)
