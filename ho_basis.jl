@@ -134,8 +134,8 @@ sqrt_sqrt_pi = sqrt(sqrt(pi))
 laguerre(l, n, x) = gamma(n + l + 3/2) * better_sum([(-x * x)^k / gamma(k + l + 3/2) * inv_factorial(n - k) * inv_factorial(k)  for k in 0:n])
 ho_basis(l, n, x) = (-1)^n / sqrt_sqrt_pi * 2^((n + l + 2) / 2) * sqrt_factorial(n) / sqrt_double_factorial(2*n + 2*l + 1) * x^(l + 1) * exp(-x^2 / 2) * laguerre(l, n, x)
 
-function V_numerical(V_of_r, l, n1, n2; μω_gen=1.0)
+function V_numerical(V_of_r, l, n1, n2; μω_gen=1.0, atol=0, maxevals=10^7)
     integrand(r) = sqrt(μω_gen) * ho_basis(l, n1, sqrt(μω_gen) * r) * ho_basis(l, n2, sqrt(μω_gen) * r) * V_of_r(r)
-    (integral, _) = quadgk(integrand, 0, Inf)
+    (integral, _) = quadgk(integrand, 0, Inf; atol=atol, maxevals=maxevals)
     return integral
 end

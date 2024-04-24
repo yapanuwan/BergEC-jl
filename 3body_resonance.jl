@@ -6,7 +6,7 @@ include("p_space.jl")
 m = 1.0
 V_of_r(r) = 2 * exp(-(r-3)^2 / (1.5)^2)
 
-E_max = 24
+E_max = 30
 μω_global = 0.5 * exp(-2im * pi / 9)
 
 # due to Jacobi coordinates
@@ -34,8 +34,10 @@ println("Constructing KE matrices")
 
 println("Constructing PE matrices")
 
-V1_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μ1ω1)
-V_relative_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μω_global)
+atol = 10^-6
+maxevals = 10^5
+V1_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μ1ω1, atol=atol, maxevals=maxevals)
+V_relative_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μω_global, atol=atol, maxevals=maxevals)
 V1_cache = fill(Complex(NaN), 1+l_max, 1+n_max, 1+n_max)
 V_relative_cache = fill(Complex(NaN), 1+l_max, 1+n_max, 1+n_max)
 
