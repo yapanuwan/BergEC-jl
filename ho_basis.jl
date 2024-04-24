@@ -1,6 +1,7 @@
 using SparseArrays
 using SpecialFunctions
 using QuadGK
+using LRUCache
 include("helper.jl")
 
 # Gaussian potentials in HO space
@@ -71,19 +72,15 @@ function sp_T_matrix(ns, ls; mask=trues(length(ns),length(ns)), μω_gen=1.0, μ
     return (μω_gen / μ) .* mat
 end
 
-function sp_V_matrix(V_l, ns, ls; mask=trues(length(ns),length(ns)), dtype=Float64, cache=fill(convert(dtype, NaN), 1+maximum(ls), 1+maximum(ns), 1+maximum(ns)))
+function sp_V_matrix(V_l, ns, ls; mask=trues(length(ns),length(ns)), dtype=Float64, cache=LRU{Tuple{UInt8, UInt8, UInt8}, dtype}(maxsize=(1+maximum(ns))^2))
     mat = zeros(dtype, length(ns), length(ns))
     Threads.@threads for idx in CartesianIndices(mat) 
         if !mask[idx]; continue; end
         (i, j) = Tuple(idx)
         if ls[i] == ls[j]
-            l = ls[i]
-            n1, n2 = minmax(ns[i], ns[j]) # assuming transpose symmetry
-            if isnan(cache[1+l, 1+n1, 1+n2])
-                cache[1+l, 1+n1, 1+n2] = V_l(l, n1, n2) # hopefully no race condition
-                @assert !isnan(cache[1+l, 1+n1, 1+n2]) "V matrix element returned NaN"
-            end
-            mat[idx] = cache[1+l, 1+n1, 1+n2]
+            l = UInt8(ls[i])
+            n1, n2 = UInt8.(minmax(ns[i], ns[j])) # assuming transpose symmetry
+            mat[idx] = (get!(cache, (l, n1, n2)) do; V_l(l, n1, n2); end)
         end
     end
     return sparse(mat)

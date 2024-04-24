@@ -1,4 +1,4 @@
-using Arpack, SparseArrays
+using Arpack, SparseArrays, LRUCache
 include("ho_basis.jl")
 include("p_space.jl")
 
@@ -38,8 +38,8 @@ atol = 10^-6
 maxevals = 10^5
 V1_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μ1ω1, atol=atol, maxevals=maxevals)
 V_relative_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μω_global, atol=atol, maxevals=maxevals)
-V1_cache = fill(Complex(NaN), 1+l_max, 1+n_max, 1+n_max)
-V_relative_cache = fill(Complex(NaN), 1+l_max, 1+n_max, 1+n_max)
+V1_cache = LRU{Tuple{UInt8, UInt8, UInt8}, ComplexF64}(maxsize=(1+l_max)*(1+n_max)^2)
+V_relative_cache = LRU{Tuple{UInt8, UInt8, UInt8}, ComplexF64}(maxsize=(1+l_max)*(1+n_max)^2)
 
 @time "V1" V1 = sp_V_matrix(V1_elem, n1s, l1s; mask=mask1, dtype=ComplexF64, cache=V1_cache)
 @time "V relative" V_relative = sp_V_matrix(V_relative_elem, n1s, l1s; mask=mask1, dtype=ComplexF64, cache=V_relative_cache) + sp_V_matrix(V_relative_elem, n2s, l2s; mask=mask2, dtype=ComplexF64, cache=V_relative_cache)
