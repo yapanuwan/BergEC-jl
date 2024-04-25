@@ -1,8 +1,8 @@
 using Plots, LinearAlgebra
 include("p_space.jl")
 
-berggren_mesh = get_mesh((0, 0.4 - 0.15im, 0.8, 6), 128)
-csm_mesh = get_mesh((0, 8 - 3im), 512)
+berggren_mesh = get_mesh([0, 0.4 - 0.15im, 0.8, 6], [128, 128, 128])
+csm_mesh = get_mesh([0, 8 - 3im], [512])
 
 for mesh in (berggren_mesh, csm_mesh)
     p, w = mesh
