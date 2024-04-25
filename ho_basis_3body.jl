@@ -1,6 +1,5 @@
 using Arpack, SparseArrays
 include("ho_basis.jl")
-include("p_space.jl")
 
 Λ = 0
 m = 1.0

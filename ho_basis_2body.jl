@@ -1,6 +1,5 @@
 using Arpack, SparseArrays
 include("ho_basis.jl")
-include("p_space.jl")
 
 E_max = 30
 μω_gen = 0.2
