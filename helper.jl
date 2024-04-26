@@ -13,3 +13,6 @@ better_sum(arr::Array{ComplexF64}) = better_sum(real.(arr)) + 1im * better_sum(i
 
 "The triangle inequality for angular momenta"
 triangle_ineq(l1, l2, L) = abs(l1 - l2) ≤ L && L ≤ (l1 + l2)
+
+"Nearest value in a list to a given reference point"
+nearest(list::Array, ref) = list[argmin(norm.(list .- ref))]
