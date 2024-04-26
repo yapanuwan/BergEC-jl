@@ -1,3 +1,4 @@
+using LinearAlgebra
 using FastGaussQuadrature
 
 # Gaussian potentials in momentum space

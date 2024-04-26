@@ -1,4 +1,4 @@
-using Plots, LinearAlgebra
+using Plots
 include("p_space.jl")
 
 berggren_mesh = get_mesh([0, 0.4 - 0.15im, 0.8, 6], [128, 128, 128])
