@@ -16,8 +16,11 @@ better_sum(arr::Array{ComplexF64}) = better_sum(real.(arr)) + 1im * better_sum(i
 "The triangle inequality for angular momenta"
 triangle_ineq(l1, l2, L) = abs(l1 - l2) ≤ L && L ≤ (l1 + l2)
 
+"Index of the nearest value in a list to a given reference point"
+nearestIndex(list::Array, ref) = argmin(norm.(list .- ref))
+
 "Nearest value in a list to a given reference point"
-nearest(list::Array, ref) = list[argmin(norm.(list .- ref))]
+nearest(list::Array, ref) = list[nearestIndex(list, ref)]
 
 "Simple implementation of the Kronecker sum"
 function kron_sum(A::AbstractMatrix, B::AbstractMatrix)
