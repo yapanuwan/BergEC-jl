@@ -8,8 +8,6 @@ println("No of threads = ", Threads.nthreads())
 atol = 10^-5
 maxevals = 10^5
 
-# E_target = -0.3919
-
 m = 1.0
 μ1 = m * 1/2
 μ2 = m * 2/3
