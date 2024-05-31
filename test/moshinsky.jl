@@ -9,7 +9,7 @@ E_max = 30
 
 println("No of threads = ", Threads.nthreads())
 
-@time "Basis" Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max)
+@time "Basis" Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
 
 println("Basis size = ", length(Es))
 

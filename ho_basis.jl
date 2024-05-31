@@ -29,7 +29,7 @@ function get_sp_basis(E_max)
     return (Es, ns, ls)
 end
 
-function get_2p_basis(E_max)
+function get_2p_basis(E_max, Λ=-1)
     Es = Int[]
     n1s = Int[]
     l1s = Int[]
@@ -42,6 +42,7 @@ function get_2p_basis(E_max)
             for n2 in 0 : (E - 2*n1) ÷ 2
                 for l1 in 0 : (E - 2*n1 - 2*n2)
                     l2 = E - 2*n1 - 2*n2 - l1
+                    if Λ≥0 && !triangle_ineq(l1, l2, Λ); continue; end
                     push!(Es, E)
                     push!(n1s, n1)
                     push!(l1s, l1)
