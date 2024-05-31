@@ -18,7 +18,7 @@ E_max = 40
 println("No of threads = ", Threads.nthreads())
 
 @time "Basis" begin
-    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max)
+    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
     mask1 = (n2s .== n2s') .&& (l2s .== l2s')
     mask2 = (n1s .== n1s') .&& (l1s .== l1s')
 end
