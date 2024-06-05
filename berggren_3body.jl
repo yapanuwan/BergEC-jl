@@ -1,7 +1,7 @@
 using LinearAlgebra, SparseArrays, Arpack
 include("helper.jl")
 include("p_space.jl")
-include("ho_basis.jl")
+include("berggren.jl")
 
 println("No of threads = ", Threads.nthreads())
 
@@ -40,25 +40,6 @@ end
     V1_blocks = [kron(get_V_matrix((k, kp) -> V_l(j1, k, kp), ks, ws), I(length(ks))) for (j1, _) in js]
     V1 = blockdiag(sparse.(V1_blocks)...)
 end
-
-#############################################################################################
-
-function get_W_matrix(basis, basis_HO, μ1ω1, μ2ω2=μ1ω1; weights=true)
-    Es, n1s, l1s, n2s, l2s = basis_HO
-    W = zeros(ComplexF64, length(basis), length(Es))
-    Threads.@threads for idx in CartesianIndices(W)
-        (i1, i2) = Tuple(idx)
-        ((k1, w1), (k2, w2), (j1, j2)) = basis[i1]
-        if j1 == l1s[i2] && j2 == l2s[i2]
-            elem1 = 1/sqrt(sqrt(μ1ω1)) * (-1)^n1s[i2] * ho_basis(j1, n1s[i2], 1/sqrt(μ1ω1) * k1)
-            elem2 = 1/sqrt(sqrt(μ2ω2)) * (-1)^n2s[i2] * ho_basis(j2, n2s[i2], 1/sqrt(μ2ω2) * k2)
-            W[idx] = elem1 * elem2 * (weights ? w1 * w2 : 1)
-        end
-    end
-    return sparse(W)
-end
-
-############################################################################################
 
 E_max = 30
 μω_global = 0.5
