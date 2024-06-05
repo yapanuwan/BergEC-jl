@@ -24,10 +24,10 @@ ks, ws = get_mesh(vertices, subdivisions)
 
 jmax = 4
 tri((j1, j2)) = triangle_ineq(j1, j2, Λ)
-js = collect(Iterators.filter(tri, Iterators.product(0:jmax, 0:jmax)))
+js = collect(Iterators.filter(tri, iter_prod(0:jmax, 0:jmax)))
 
-basis = collect(Iterators.product(zip(ks, ws), zip(ks, ws), js))[:]
-basis_size = length(ks)^2 * length(js)
+basis = iter_prod(js, zip(ks, ws), zip(ks, ws)) # basis = ((j1, j2), (k1, w1), (k2, w2))
+basis_size = length(js) * length(ks)^2
 @assert length(basis) == basis_size "Something wrong with the basis"
 println("Basis size = $basis_size")
 

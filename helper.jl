@@ -27,3 +27,6 @@ function kron_sum(A::AbstractMatrix, B::AbstractMatrix)
     @assert size(A, 1) == size(A, 2) && size(B, 1) == size(B, 2) "Matrices should be square"
     return kron(A, I(size(B, 1))) + kron(I(size(A, 1)), B)
 end
+
+"Flattened vector version of Iterators.product(...) with index hierachy reversed -- leftmost index has the highest hierachy"
+iter_prod(args...) = reverse.(collect(Iterators.product(reverse(args)...))[:])
