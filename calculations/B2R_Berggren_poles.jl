@@ -1,5 +1,5 @@
 using Plots
-include("p_space.jl")
+include("../p_space.jl")
 
 # contour
 p, w = get_mesh([0, 0.4 - 0.15im, 0.8, 6], [128, 128, 128])
@@ -57,4 +57,4 @@ scatter!(real.(extrapolate_E), imag.(extrapolate_E), label="extrapolated")
 scatter!(real.(basis_E), imag.(basis_E), m=:x, label="Berggren basis")
 xlims!(-0.3,0.3)
 ylims!(-0.120,0.020)
-savefig("temp/" * string(rand(UInt16)) * ".pdf")
+savefig("../temp/" * string(rand(UInt16)) * ".pdf")

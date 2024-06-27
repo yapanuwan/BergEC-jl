@@ -1,6 +1,6 @@
 using LinearAlgebra, Plots
-include("ho_basis.jl")
-include("p_space.jl")
+include("../ho_basis.jl")
+include("../p_space.jl")
 
 μω_gen = 0.5 * exp(-1im * 0.47 * pi)
 μ = 0.5
