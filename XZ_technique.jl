@@ -14,7 +14,7 @@ n_max = 15
 ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
 
-T = sp_T_matrix(ns, ls; μω_gen=μω_gen, μ=μ)
+T = get_sp_T_matrix(ns, ls; μω_gen=μω_gen, μ=μ)
 V = V1 .* V_Gaussian.(R1, l, ns, transpose(ns); μω_gen=μω_gen) + V2 .* V_Gaussian.(R2, l, ns, transpose(ns); μω_gen=μω_gen)
 
 n_EC = 8

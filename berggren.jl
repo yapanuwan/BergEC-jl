@@ -2,8 +2,8 @@ using SparseArrays
 include("ho_basis.jl")
 
 "Basis transformation from HO to momentum space"
-function get_W_matrix(basis_p, basis_HO, μ1ω1, μ2ω2=μ1ω1; weights=true)
-    Es, n1s, l1s, n2s, l2s = basis_HO
+function get_W_matrix(basis_p, E_max, Λ, μ1ω1, μ2ω2=μ1ω1; weights=true)
+    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
     W = zeros(ComplexF64, length(basis_p), length(Es))
     Threads.@threads for idx in CartesianIndices(W)
         (i1, i2) = Tuple(idx)

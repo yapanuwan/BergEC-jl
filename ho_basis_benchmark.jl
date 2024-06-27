@@ -14,10 +14,10 @@ n_max = 15
 ns = collect(0:n_max)
 ls = fill(l, n_max + 1)
 
-T = sp_T_matrix(ns, ls; μω_gen=μω_gen, μ=μ)
+T = get_sp_T_matrix(ns, ls; μω_gen=μω_gen, μ=μ)
 
 V_l(l, n1, n2) = V1 * V_Gaussian(R1, l, n1, n2; μω_gen=μω_gen) + V2 * V_Gaussian(R2, l, n1, n2; μω_gen=μω_gen)
-V = sp_V_matrix(V_l, ns, ls; dtype=ComplexF64)
+V = get_sp_V_matrix(V_l, ns, ls; dtype=ComplexF64)
 
 cs = range(1.25, 0.25, 10)
 

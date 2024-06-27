@@ -43,25 +43,13 @@ end
 
 E_max = 30
 μω_global = 0.5
-
 μ1ω1 = μω_global * 1/2
 μ2ω2 = μω_global * 2
 
-basis_HO = get_2p_basis(E_max, Λ)
-Es, n1s, l1s, n2s, l2s = basis_HO
-l_max = max(maximum(l1s), maximum(l2s))
-n_max = max(maximum(n1s), maximum(n2s))
-mask1 = (n2s .== n2s') .&& (l2s .== l2s')
-mask2 = (n1s .== n1s') .&& (l1s .== l1s')
+@time "V2_HO" V2_HO =  get_jacobi_V2_matrix(V_of_r, E_max, Λ, μω_global)
 
-V_relative_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μω_global, atol=atol, maxevals=maxevals)
-V_relative_cache = LRU{Tuple{UInt8, UInt8, UInt8}, Float64}(maxsize=(1+l_max)*(1+n_max)^2)
-@time "V relative" V_relative = sp_V_matrix(V_relative_elem, n1s, l1s; mask=mask1, dtype=Float64, cache=V_relative_cache) + sp_V_matrix(V_relative_elem, n2s, l2s; mask=mask2, dtype=Float64, cache=V_relative_cache)
-@time "Moshinsky brackets" U = Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
-@time "V2_HO" V2_HO =  U' * V_relative * U
-
-@time "W_right" W_right = get_W_matrix(basis, basis_HO, μ1ω1, μ2ω2; weights=true)
-@time "W_left" W_left = get_W_matrix(basis, basis_HO, μ1ω1, μ2ω2; weights=false)
+@time "W_right" W_right = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=true)
+@time "W_left" W_left = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=false)
 
 @time "V2" V2 = W_left * V2_HO * transpose(W_right)
 @time "H" H = T + V1 + V2
