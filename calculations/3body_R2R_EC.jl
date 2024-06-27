@@ -1,5 +1,5 @@
 using DelimitedFiles, Plots
-include("3body_resonance.jl")
+include("../3body_resonance.jl")
 
 current_E = 5.9673 - 0.0006im
 
@@ -19,8 +19,8 @@ training_vecs = Vector{ComplexF64}[]
 
 for c in training_c
     println("Training for c = $c")
-    H = H0 + c .* V
-    evals, evecs = eigs(H, nev=3, ncv=24, which=:LI, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
+    local H = H0 + c .* V
+    local evals, evecs = eigs(H, nev=3, ncv=24, which=:LI, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
 
     global current_E = nearest(evals, current_E)
     push!(training, current_E)
@@ -34,8 +34,8 @@ V_EC = transpose(EC_basis) * V * EC_basis
 
 for c in extrapolating_c
     println("Extrapolating for c = $c")
-    H = H0 + c .* V
-    evals, evecs = eigs(H, nev=3, ncv=24, which=:LI, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
+    local H = H0 + c .* V
+    local evals, evecs = eigs(H, nev=3, ncv=24, which=:LI, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
 
     global current_E = nearest(evals, current_E)
     push!(exact, current_E)
