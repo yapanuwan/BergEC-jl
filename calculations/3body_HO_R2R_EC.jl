@@ -1,5 +1,5 @@
 using DelimitedFiles, Plots
-include("../3body_resonance.jl")
+include("../ho_basis_3body_resonance.jl")
 
 current_E = 5.9673 - 0.0006im
 
