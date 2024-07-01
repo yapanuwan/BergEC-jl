@@ -8,6 +8,7 @@ println("No of threads = ", Threads.nthreads())
 
 atol = 10^-5
 maxevals = 10^5
+R_cutoff = 16
 
 exact_ref = reverse([4.076662025307587-0.012709842443350328im,
     3.613318119833891-0.007335804709990623im,
@@ -46,13 +47,13 @@ println("Basis size = $basis_size")
 end
 
 @time "Va1" begin
-    Va_l(j, k, kp) = Vl_mat_elem(Va_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=16)
+    Va_l(j, k, kp) = Vl_mat_elem(Va_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=R_cutoff)
     Va1_blocks = [kron(get_V_matrix((k, kp) -> Va_l(j1, k, kp), ks, ws), I(length(ks))) for (j1, _) in js]
     Va1 = blockdiag(sparse.(Va1_blocks)...)
 end
 
 @time "Vb1" begin
-    Vb_l(j, k, kp) = Vl_mat_elem(Vb_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=16)
+    Vb_l(j, k, kp) = Vl_mat_elem(Vb_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=R_cutoff)
     Vb1_blocks = [kron(get_V_matrix((k, kp) -> Vb_l(j1, k, kp), ks, ws), I(length(ks))) for (j1, _) in js]
     Vb1 = blockdiag(sparse.(Vb1_blocks)...)
 end

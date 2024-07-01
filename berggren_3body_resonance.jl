@@ -6,6 +6,7 @@ include("berggren.jl")
 println("No of threads = ", Threads.nthreads())
 atol = 10^-5
 maxevals = 10^5
+R_cutoff = 16
 
 Λ = 0
 m = 1.0
@@ -15,7 +16,7 @@ m = 1.0
 target = 4.0766890719636875 - 0.012758927741074495im
 
 V_of_r(r) =  2 * exp(-(r-3)^2 / (1.5)^2)
-V_l(j, k, kp) = Vl_mat_elem(V_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=16)
+V_l(j, k, kp) = Vl_mat_elem(V_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=R_cutoff)
 
 vertices = [0, 2 - 0.2im, 3, 4]
 subdivisions = [15, 10, 10]

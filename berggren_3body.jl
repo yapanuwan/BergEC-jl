@@ -7,6 +7,7 @@ println("No of threads = ", Threads.nthreads())
 
 atol = 10^-5
 maxevals = 10^5
+R_cutoff = 16
 
 Λ = 0
 m = 1.0
@@ -16,7 +17,7 @@ m = 1.0
 Va = -2
 Ra = 2
 V_of_r(r) = Va * exp(-r^2 / Ra^2)
-V_l(j, k, kp) = Vl_mat_elem(V_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=16)
+V_l(j, k, kp) = Vl_mat_elem(V_of_r, j, k, kp; atol=atol, maxevals=maxevals, R_cutoff=R_cutoff)
 
 vertices = [0, 0.5 - 0.3im, 1, 4]
 subdivisions = [10, 10, 10]
