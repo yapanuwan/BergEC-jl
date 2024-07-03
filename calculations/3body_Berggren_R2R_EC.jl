@@ -6,10 +6,6 @@ include("../berggren.jl")
 
 println("No of threads = ", Threads.nthreads())
 
-atol = 10^-5
-maxevals = 10^5
-R_cutoff = 16
-
 training_c = [1.1, 0.9, 0.7, 0.5]
 extrapolating_c = 0.0 : 0.2 : 1.2
 
@@ -30,6 +26,10 @@ exact_ref = reverse([4.076662025307587-0.012709842443350328im,
 m = 1.0
 Va_of_r(r) = 2 * exp(-(r-3)^2 / (1.5)^2)
 Vb_of_r(r) = -exp(-(r/3)^2)
+
+atol = 10^-5
+maxevals = 10^5
+R_cutoff = 16
 
 # due to Jacobi coordinates
 μ1 = m * 1/2
