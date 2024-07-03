@@ -47,5 +47,5 @@ for mesh in (berggren_mesh, csm_mesh)
     plot!(real.(mesh_E), imag.(mesh_E), label="contour")
     xlims!(-0.3,0.3)
     ylims!(-0.120,0.020)
-    savefig("../temp/" * string(rand(UInt16)) * ".pdf")
+    savefig("temp/" * string(rand(UInt16)) * ".pdf")
 end
