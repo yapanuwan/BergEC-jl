@@ -85,9 +85,7 @@ for c in extrapolating_c
     push!(extrapolated, nearest(evals, current_E))
 end
 
-open("temp/HO_B2R.training.csv", "w") do f; writedlm(f, hcat(reim(training)...)); end
-open("temp/HO_B2R.exact.csv", "w") do f; writedlm(f, hcat(reim(exact)...)); end
-open("temp/HO_B2R.extrapolated.csv", "w") do f; writedlm(f, hcat(reim(extrapolated)...)); end
+exportCSV("temp/HO_B2R.csv", (training, exact, extrapolated), ("training", "exact", "extrapolated"))
 
 scatter(real.(training),imag.(training), label="training")
 scatter!(real.(exact),imag.(exact), label="exact")

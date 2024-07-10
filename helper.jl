@@ -1,4 +1,4 @@
-using LinearAlgebra
+using LinearAlgebra, DelimitedFiles
 
 "Sum over array while minimizing catastrophic cancellation as much as possible"
 function better_sum(arr::Array{Float64})
@@ -30,3 +30,21 @@ end
 
 "Flattened vector version of Iterators.product(...) with index hierachy reversed -- leftmost index has the highest hierachy"
 iter_prod(args...) = reverse.(collect(Iterators.product(reverse(args)...))[:])
+
+"Export CSV data for a scatter plot taking in data as a list of complex vectors (x=Re, y=Im), and a list of corresponding labels, typically used for EC results"
+function exportCSV(file::String, data, labels=nothing)
+    columns = ["x" "y" "label"]
+
+    if isnothing(labels)
+        columns[end] = ""
+        labels = fill("", length(data))
+    end
+    
+    open(file, "w") do f
+        writedlm(f, columns)
+        for (d, label) in zip(data, labels)
+            l = fill(label, length(d))
+            writedlm(f, hcat(reim(d)..., l))
+        end
+    end
+end

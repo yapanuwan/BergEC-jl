@@ -1,4 +1,5 @@
-using Plots, DelimitedFiles
+using Plots
+include("../helper.jl")
 include("../p_space.jl")
 
 # contour
@@ -51,14 +52,7 @@ for (j, c) in enumerate(extrapolate_points)
     extrapolate_E[j] = evals[i]
 end
 
-open("temp/2b_GSM.csv", "w") do f
-    write(f, "# training \n")
-    writedlm(f, hcat(reim(training_E)...))
-    write(f, "# exact \n")
-    writedlm(f, hcat(reim(exact_E)...))
-    write(f, "# extrapolate \n")
-    writedlm(f, hcat(reim(extrapolate_E)...))
-end
+exportCSV("temp/2b_GSM.csv", (training_E, exact_E, extrapolate_E), ("training", "exact", "extrapolated"))
 
 scatter(real.(training_E), imag.(training_E), label="training")
 scatter!(real.(exact_E), imag.(exact_E), label="exact")
