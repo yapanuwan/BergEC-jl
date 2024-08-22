@@ -52,12 +52,12 @@ for (j, c) in enumerate(extrapolate_points)
     extrapolate_E[j] = evals[i]
 end
 
-exportCSV("temp/2b_GSM.csv", (training_E, exact_E, extrapolate_E), ("training", "exact", "extrapolated"))
+exportCSV("temp/2b_GSM_B2R.csv", (training_E, exact_E, extrapolate_E), ("training", "exact", "extrapolated"))
 
 scatter(real.(training_E), imag.(training_E), label="training")
 scatter!(real.(exact_E), imag.(exact_E), label="exact")
 scatter!(real.(extrapolate_E), imag.(extrapolate_E), label="extrapolated")
 scatter!(real.(basis_E), imag.(basis_E), m=:x, label="Berggren basis")
-xlims!(-0.3,0.3)
+xlims!(0,0.3)
 ylims!(-0.120,0.020)
-savefig("temp/2b_GSM.pdf")
+savefig("temp/2b_GSM_B2R.pdf")
