@@ -9,7 +9,7 @@ function explicit_integral(np, lp, n, l, μω)
     return integral
 end
 
-n_list = 0 : 5
+n_list = 0 : 10
 l_list = 0 : 5
 μω_list = [1, 2.66]
 
