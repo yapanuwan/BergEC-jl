@@ -30,4 +30,9 @@ end
 reduced_matrix_element(np, lp, n, l, μω) = (-1)^lp * sqrt(2*lp + 1) * sqrt(2*l + 1) * wigner3j(Float64, lp, 1, l, 0, 0, 0) * integral(np, lp, n, l, μω)
 
 "Matrix element <n1p l1p n2p l2p| p1⋅p2 |n1 l1 n2 l2> (Ref: de-Shalit & Talmi, Eq 15.5)"
-racahs_reduction_formula(n1p, l1p, n2p, l2p, n1, l1, n2, l2, Λ, μ1ω1, μ2ω2) = (-1)^(l1 + l2p + Λ) * wigner6j(Float64, l1p, l2p, Λ, l2, l1, 1) * reduced_matrix_element(n1p, l1p, n1, l1, μ1ω1) * reduced_matrix_element(n2p, l2p, n2, l2, μ2ω2)
+function racahs_reduction_formula(n1p, l1p, n2p, l2p, n1, l1, n2, l2, Λ, μ1ω1, μ2ω2)
+    val = wigner6j(Float64, l1p, l2p, Λ, l2, l1, 1)
+    if val != 0; val *= reduced_matrix_element(n1p, l1p, n1, l1, μ1ω1); end
+    if val != 0; val *= reduced_matrix_element(n2p, l2p, n2, l2, μ2ω2); end
+    return (-1)^(l1 + l2p + Λ) * val
+end
