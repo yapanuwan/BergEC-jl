@@ -157,12 +157,46 @@ function get_jacobi_V2_matrix(V_of_r, E_max, Λ, μω_global; atol=10^-6, maxeva
     return V2
 end
 
-function get_2p_p1p2_matrix(n1s, l1s, n2s, l2s, Λ, μ1ω1, μ2ω2)
-    mat = zeros(Float64, length(n1s), length(n1s))
+function get_2p_p1p2_matrix(n1s, l1s, n2s, l2s, Λ, μ1ω1, μ2ω2; dtype=Float64)
+    mat = zeros(dtype, length(n1s), length(n1s))
     Threads.@threads for idx in CartesianIndices(mat)
         (i, j) = Tuple(idx)
         val = racahs_reduction_formula(n1s[i], l1s[i], n2s[i], l2s[i], n1s[j], l1s[j], n2s[j], l2s[j], Λ, μ1ω1, μ2ω2)
         if !(val ≈ 0); mat[idx] = val; end
     end
     return sparse(mat)
+end
+
+function get_src_V_matrix(V_of_r, E_max, Λ, μω, μω_global; atol=10^-6, maxevals=10^5)
+    _, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
+    l_max = max(maximum(l1s), maximum(l2s))
+    n_max = max(maximum(n1s), maximum(n2s))
+    mask1 = (n2s .== n2s') .&& (l2s .== l2s')
+    mask2 = (n1s .== n1s') .&& (l1s .== l1s')
+    
+    V_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μω, atol=atol, maxevals=maxevals)
+    V_cache = LRU{Tuple{UInt8, UInt8, UInt8}, ComplexF64}(maxsize=(1+l_max)*(1+n_max)^2)
+
+    V1 = get_sp_V_matrix(V_elem, n1s, l1s; mask=mask1, dtype=ComplexF64, cache=V_cache)
+    V2 = get_sp_V_matrix(V_elem, n2s, l2s; mask=mask2, dtype=ComplexF64, cache=V_cache)
+
+    V12 =  get_src_V12_matrix(V_of_r, E_max, Λ, μω_global; atol=atol, maxevals=maxevals)
+
+    return V1 + V2 + V12
+end
+
+function get_src_V12_matrix(V_of_r, E_max, Λ, μω_global; atol=10^-6, maxevals=10^5)
+    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
+    l_max = max(maximum(l1s), maximum(l2s))
+    n_max = max(maximum(n1s), maximum(n2s))
+    mask1 = (n2s .== n2s') .&& (l2s .== l2s')
+    
+    V_relative_elem(l, n1, n2) = V_numerical(V_of_r, l, n1, n2; μω_gen=μω_global, atol=atol, maxevals=maxevals)
+    V_relative_cache = LRU{Tuple{UInt8, UInt8, UInt8}, ComplexF64}(maxsize=(1+l_max)*(1+n_max)^2)
+
+    V_relative = get_sp_V_matrix(V_relative_elem, n1s, l1s; mask=mask1, dtype=ComplexF64, cache=V_relative_cache)
+    U = Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
+    V12 =  U' * V_relative * U
+
+    return V12
 end
