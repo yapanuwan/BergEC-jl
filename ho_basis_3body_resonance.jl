@@ -8,11 +8,9 @@ V_of_r(r) = 2 * exp(-(r-3)^2 / (1.5)^2)
 E_max = 30
 μω_global = 0.5 * exp(-2im * pi / 9)
 
-# due to Jacobi coordinates
-μ1ω1 = μω_global * 1/2
-μ2ω2 = μω_global * 2
-μ1 = m * 1/2
-μ2 = m * 2/3
+# due to simple relative coordinates
+μω = μω_global * 2
+μ = m/2
 
 println("No of threads = ", Threads.nthreads())
 
@@ -28,15 +26,16 @@ println("Basis size = ", length(Es))
 
 println("Constructing KE matrices")
 
-@time "T1" T1 = get_sp_T_matrix(n1s, l1s; mask=mask1, μω_gen=μ1ω1, μ=μ1)
-@time "T2" T2 = get_sp_T_matrix(n2s, l2s; mask=mask2, μω_gen=μ2ω2, μ=μ2)
+@time "T1" T1 = get_sp_T_matrix(n1s, l1s; mask=mask1, μω_gen=μω, μ=μ)
+@time "T2" T2 = get_sp_T_matrix(n2s, l2s; mask=mask2, μω_gen=μω, μ=μ)
+@time "T_cross" T_cross = get_2p_p1p2_matrix(n1s, l1s, n2s, l2s, Λ, μω, μω; dtype=ComplexF64) ./ (2*μ)
 
 println("Constructing PE matrices")
 
-@time "V" V = get_jacobi_V_matrix(V_of_r, E_max, Λ, μ1ω1, μω_global)
+@time "V" V = get_src_V_matrix(V_of_r, E_max, Λ, μω, μω_global)
 
 println("Calculating spectrum")
-@time "H" H = T1 + T2 + V
+@time "H" H = T1 + T2 + T_cross + V
 @time "Eigenvalues" evals, _ = eigs(H, nev=5, ncv=50, which=:LI, maxiter=5000, tol=1e-5, ritzvec=false, check=1)
 
 display(evals)

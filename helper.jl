@@ -1,7 +1,7 @@
 using LinearAlgebra, DelimitedFiles
 
 "Sum over array while minimizing catastrophic cancellation as much as possible"
-function better_sum(arr::Array{Float64})
+function better_sum(arr::Array{T}) where T<:Real
     pos_arr = arr[arr .> 0]
     neg_arr = arr[arr .< 0]
 
