@@ -5,9 +5,10 @@ include("helper.jl")
 include("math.jl")
 
 function V_numerical(V_of_r, l, n1, n2; μω_gen=1.0, atol=0, maxevals=10^7)
-    integrand(r) = sqrt(μω_gen) * ho_basis(l, n1, sqrt(μω_gen) * r) * ho_basis(l, n2, sqrt(μω_gen) * r) * V_of_r(r)
+    const_part = sqrt(μω_gen) * ho_basis_const(l, n1) * ho_basis_const(l, n2)
+    integrand(r) = ho_basis_func(l, n1, sqrt(μω_gen) * r) * ho_basis_func(l, n2, sqrt(μω_gen) * r) * V_of_r(r)
     (integral, _) = quadgk(integrand, 0, Inf; atol=atol, maxevals=maxevals)
-    return integral
+    return const_part * integral
 end
 
 function get_sp_basis(E_max)
