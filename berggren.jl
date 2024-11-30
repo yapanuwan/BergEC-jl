@@ -16,3 +16,15 @@ function get_W_matrix(basis_p, E_max, Λ, μ1ω1, μ2ω2=μ1ω1; weights=true)
     end
     return sparse(W)
 end
+
+"Moshinsky transform in k-space"
+function get_Moshinsky_in_kspace(E_max, basis_p, μ1ω1, μ2ω2, Λ)
+    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)    
+    U = Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
+    
+    W_right = get_W_matrix(basis_p, E_max, Λ, μ1ω1, μ2ω2; weights=false)
+    W_left = get_W_matrix(basis_p, E_max, Λ, μ1ω1, μ2ω2; weights=false)    
+
+    out = W_left * U * transpose(W_right)
+    return out
+end
