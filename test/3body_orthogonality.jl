@@ -1,4 +1,4 @@
-include("../berggren_3body_resonance.jl")
+include("../p_space_3body_resonance.jl")
 
 @time "Eigenvectors" evals, evecs = eigs(H, sigma=target, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
 
