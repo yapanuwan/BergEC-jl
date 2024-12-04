@@ -163,10 +163,14 @@ function get_jacobi_V2_matrix(V_of_r, E_max, Λ, μω_global; atol=10^-6, maxeva
 end
 
 function get_2p_p1p2_matrix(n1s, l1s, n2s, l2s, Λ, μ1ω1, μ2ω2; dtype=Float64)
+    # TODO: Cache for integrals
+    integral1(np, lp, n, l) = integral_HO(np, lp, n, l, μ1ω1)
+    integral2(np, lp, n, l) = integral_HO(np, lp, n, l, μ2ω2)
+
     mat = zeros(dtype, length(n1s), length(n1s))
     Threads.@threads for idx in CartesianIndices(mat)
         (i, j) = Tuple(idx)
-        val = racahs_reduction_formula(n1s[i], l1s[i], n2s[i], l2s[i], n1s[j], l1s[j], n2s[j], l2s[j], Λ, μ1ω1, μ2ω2)
+        val = racahs_reduction_formula(n1s[i], l1s[i], n2s[i], l2s[i], n1s[j], l1s[j], n2s[j], l2s[j], Λ, integral1, integral2)
         if !(val ≈ 0); mat[idx] = val; end
     end
     return sparse(mat)
