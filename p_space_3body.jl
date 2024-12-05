@@ -32,14 +32,9 @@ basis_size = length(js) * length(ks)^2
 @assert length(basis) == basis_size "Something wrong with the basis"
 println("Basis size = $basis_size")
 
-@time "T" begin
-    T_blocks = [kron_sum(get_T_matrix(ks, μ1), get_T_matrix(ks, μ2)) for _ in js]
-    T = blockdiag(sparse.(T_blocks)...)
-end
-
-@time "V1" begin
-    V1_blocks = [kron(get_V_matrix((k, kp) -> V_l(j1, k, kp), ks, ws), I(length(ks))) for (j1, _) in js]
-    V1 = blockdiag(sparse.(V1_blocks)...)
+@time "Block diagonal part" begin
+    Hb_blocks = [kron_sum(get_H_matrix((k, kp) -> V_l(j1, k, kp), ks, ws, μ1), get_T_matrix(ks, μ2)) for (j1,_ ) in js]
+    Hb = blockdiag(sparse.(Hb_blocks)...)
 end
 
 E_max = 30
@@ -53,7 +48,7 @@ E_max = 30
 @time "W_left" W_left = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=false)
 
 @time "V2" V2 = W_left * V2_HO * transpose(W_right)
-@time "H" H = T + V1 + V2
+@time "H" H = Hb + V2
 
 @time "Eigenvalues" evals, _ = eigs(H, nev=3, ncv=24, which=:SR, maxiter=5000, tol=1e-5, ritzvec=false, check=1)
 display(evals)

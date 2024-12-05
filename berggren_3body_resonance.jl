@@ -47,17 +47,12 @@ end
     U = blockdiag(sparse.(U_blocks)...)
 end
 
-@time "T" begin
-    T_blocks = [kron_sum(to_berg_basis(get_T_matrix(ks, μ), j1), to_berg_basis(get_T_matrix(ks, μ), j2)) for (j1, j2) in js]
-    T = blockdiag(sparse.(T_blocks)...)
+@time "Block diagonal part" begin
+    Hb_blocks = [kron_sum(to_berg_basis(get_H_matrix((k, kp) -> V_l(j1, k, kp), ks, ws, μ), j1), to_berg_basis(get_H_matrix((k, kp) -> V_l(j2, k, kp), ks, ws, μ), j2)) for (j1, j2) in js]
+    Hb = blockdiag(sparse.(Hb_blocks)...)
 end
 
 @time "T_cross" T_cross = get_2p_p1p2_matrix(length(ks), js, Λ, berg_bases, berg_bases, ws) ./ (2*μ)
-
-@time "V1 and V2" begin
-    V_blocks = [kron_sum(to_berg_basis(get_V_matrix((k, kp) -> V_l(j1, k, kp), ks, ws), j1), to_berg_basis(get_V_matrix((k, kp) -> V_l(j2, k, kp), ks, ws), j2)) for (j1, j2) in js]
-    V = blockdiag(sparse.(V_blocks)...)
-end
 
 E_max = 30
 μω_global = 0.5
@@ -72,7 +67,7 @@ E_max = 30
 @time "V12_p" V12_p = W * V12_HO * transpose(W)
 @time "V12" V12 = transpose(U) * V12_p * U
 
-@time "H" H = T + T_cross + V + V12
+@time "H" H = Hb + T_cross + V12
 
 @time "Eigenvalues" evals, _ = eigs(H, sigma=target, maxiter=5000, tol=1e-5, ritzvec=false, check=1)
 display(evals)
