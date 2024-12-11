@@ -15,26 +15,22 @@ E_max = 40
 
 println("No of threads = ", Threads.nthreads())
 
-@time "Basis" begin
-    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
-    mask1 = (n2s .== n2s') .&& (l2s .== l2s')
-    mask2 = (n1s .== n1s') .&& (l1s .== l1s')
-end
+@time "Basis" basis = ho_basis_2B(E_max, Λ)
 
-println("Basis size = ", length(Es))
+println("Basis size = ", basis.dim)
 
 println("Constructing KE matrices")
-@time "T1" T1 = get_sp_T_matrix(n1s, l1s; mask=mask1, μω_gen=μω, μ=μ)
-@time "T2" T2 = get_sp_T_matrix(n2s, l2s; mask=mask2, μω_gen=μω, μ=μ)
-@time "T_cross" T_cross = get_2p_p1p2_matrix(n1s, l1s, n2s, l2s, Λ, μω, μω) ./ (2*μ)
+@time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s; mask=mask1(basis), μω_gen=μω, μ=μ)
+@time "T2" T2 = get_sp_T_matrix(basis.n2s, basis.l2s; mask=mask2(basis), μω_gen=μω, μ=μ)
+@time "T_cross" T_cross = get_2p_p1p2_matrix(basis, μω, μω) ./ (2*μ)
 
 println("Constructing PE matrices")
 V_elem(l, n1, n2) = Va * V_Gaussian(Ra, l, n1, n2; μω_gen=μω)
 V_relative_elem(l, n1, n2) = Va * V_Gaussian(Ra, l, n1, n2; μω_gen=μω_global)
-@time "V1" V1 = get_sp_V_matrix(V_elem, n1s, l1s; mask=mask1)
-@time "V2" V2 = get_sp_V_matrix(V_elem, n2s, l2s; mask=mask2)
-@time "V relative" V_relative = get_sp_V_matrix(V_relative_elem, n1s, l1s; mask=mask1)
-@time "Moshinsky brackets" U = Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
+@time "V1" V1 = get_sp_V_matrix(V_elem, basis.n1s, basis.l1s; mask=mask1(basis))
+@time "V2" V2 = get_sp_V_matrix(V_elem, basis.n2s, basis.l2s; mask=mask2(basis))
+@time "V relative" V_relative = get_sp_V_matrix(V_relative_elem, basis.n1s, basis.l1s; mask=mask1(basis))
+@time "Moshinsky brackets" U = Moshinsky_transform(basis)
 @time "V12" V12 =  U' * V_relative * U
 
 println("Calculating spectrum")

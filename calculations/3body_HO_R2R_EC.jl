@@ -9,7 +9,7 @@ extrapolating_c = 1.05 .- [0.0 : 0.1 : 0.4; 0.45 : 0.05 : 0.60]
 @time "H0" H0 = T1 + T2
 
 # free memory
-Es = n1s = l1s = n2s = l2s = mask1 = mask2 = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
+basis = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
 GC.gc()
 
 exact = ComplexF64[]

@@ -60,9 +60,11 @@ E_max = 30
 μω = μω_global * 2
 μ = m/2
 
-@time "V12_HO" V12_HO =  get_src_V12_matrix(V_of_r, E_max, Λ, μω_global; atol=10^-6, maxevals=10^5)
+basis_ho = ho_basis_2B(E_max, Λ)
 
-@time "W" W = get_W_matrix(basis, E_max, Λ, μω, μω; weights=true)
+@time "V12_HO" V12_HO =  get_src_V12_matrix(V_of_r, basis_ho, μω_global; atol=10^-6, maxevals=10^5)
+
+@time "W" W = get_W_matrix(basis, basis_ho, μω, μω; weights=true)
 
 @time "V12_p" V12_p = W * V12_HO * transpose(W)
 @time "V12" V12 = transpose(U) * V12_p * U

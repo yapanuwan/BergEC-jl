@@ -20,19 +20,17 @@ E_max = 40
 
 println("No of threads = ", Threads.nthreads())
 
-Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
-l_max = max(maximum(l1s), maximum(l2s))
-n_max = max(maximum(n1s), maximum(n2s))
-mask1 = (n2s .== n2s') .&& (l2s .== l2s')
-mask2 = (n1s .== n1s') .&& (l1s .== l1s')
+basis = ho_basis_2B(E_max, Λ)
+l_max = max(maximum(basis.l1s), maximum(basis.l2s))
+n_max = max(maximum(basis.n1s), maximum(basis.n2s))
 
-println("Basis size = ", length(Es))
+println("Basis size = ", basis.dim)
 
-@time "T1" T1 = get_sp_T_matrix(n1s, l1s; mask=mask1, μω_gen=μ1ω1, μ=μ1)
-@time "T2" T2 = get_sp_T_matrix(n2s, l2s; mask=mask2, μω_gen=μ2ω2, μ=μ2)
+@time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s; mask=mask1(basis), μω_gen=μ1ω1, μ=μ1)
+@time "T2" T2 = get_sp_T_matrix(basis.n2s, basis.l2s; mask=mask2(basis), μω_gen=μ2ω2, μ=μ2)
 
-@time "Va" Va = get_jacobi_V1_matrix(Va_of_r, E_max, Λ, μ1ω1)
-@time "Vb" Vb = get_jacobi_V2_matrix(Vb_of_r, E_max, Λ, μω_global)
+@time "Va" Va = get_jacobi_V1_matrix(Va_of_r, basis, μ1ω1)
+@time "Vb" Vb = get_jacobi_V2_matrix(Vb_of_r, basis, μω_global)
 
 @time "Ha" Ha = T1 + T2 + Va
 @time "Eigenvalues" target_evals, _ = eigs(Ha, nev=5, ncv=50, which=:SR, maxiter=5000, tol=1e-5, ritzvec=false, check=1)
@@ -40,7 +38,7 @@ println("Basis size = ", length(Es))
 display(target_evals)
 
 # free memory
-Es = n1s = l1s = n2s = l2s = mask1 = mask2 = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
+basis = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
 GC.gc()
 
 training_c = [-0.5, -0.65, -0.8, -1, -1.2]

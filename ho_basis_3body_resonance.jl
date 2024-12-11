@@ -14,25 +14,19 @@ E_max = 30
 
 println("No of threads = ", Threads.nthreads())
 
-@time "Basis" begin
-    Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
-    l_max = max(maximum(l1s), maximum(l2s))
-    n_max = max(maximum(n1s), maximum(n2s))
-    mask1 = (n2s .== n2s') .&& (l2s .== l2s')
-    mask2 = (n1s .== n1s') .&& (l1s .== l1s')
-end
+@time "Basis" basis = ho_basis_2B(E_max, Λ)
 
-println("Basis size = ", length(Es))
+println("Basis size = ", basis.dim)
 
 println("Constructing KE matrices")
 
-@time "T1" T1 = get_sp_T_matrix(n1s, l1s; mask=mask1, μω_gen=μω, μ=μ)
-@time "T2" T2 = get_sp_T_matrix(n2s, l2s; mask=mask2, μω_gen=μω, μ=μ)
-@time "T_cross" T_cross = get_2p_p1p2_matrix(n1s, l1s, n2s, l2s, Λ, μω, μω; dtype=ComplexF64) ./ (2*μ)
+@time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s; mask=mask1(basis), μω_gen=μω, μ=μ)
+@time "T2" T2 = get_sp_T_matrix(basis.n2s, basis.l2s; mask=mask2(basis), μω_gen=μω, μ=μ)
+@time "T_cross" T_cross = get_2p_p1p2_matrix(basis, μω, μω; dtype=ComplexF64) ./ (2*μ)
 
 println("Constructing PE matrices")
 
-@time "V" V = get_src_V_matrix(V_of_r, E_max, Λ, μω, μω_global)
+@time "V" V = get_src_V_matrix(V_of_r, basis, μω, μω_global)
 
 println("Calculating spectrum")
 @time "H" H = T1 + T2 + T_cross + V

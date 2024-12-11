@@ -42,10 +42,12 @@ E_max = 30
 μ1ω1 = μω_global * 1/2
 μ2ω2 = μω_global * 2
 
-@time "V2_HO" V2_HO =  get_jacobi_V2_matrix(V_of_r, E_max, Λ, μω_global)
+basis_ho = ho_basis_2B(E_max, Λ)
 
-@time "W_right" W_right = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=true)
-@time "W_left" W_left = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=false)
+@time "V2_HO" V2_HO =  get_jacobi_V2_matrix(V_of_r, basis_ho, μω_global)
+
+@time "W_right" W_right = get_W_matrix(basis, basis_ho, μ1ω1, μ2ω2; weights=true)
+@time "W_left" W_left = get_W_matrix(basis, basis_ho, μ1ω1, μ2ω2; weights=false)
 
 @time "V2" V2 = W_left * V2_HO * transpose(W_right)
 @time "H" H = Hb + V2

@@ -70,11 +70,13 @@ E_max = 40
 μ1ω1 = μω_global * 1/2
 μ2ω2 = μω_global * 2
 
-@time "Va2_HO" Va2_HO =  get_jacobi_V2_matrix(Va_of_r, E_max, Λ, μω_global; atol=atol, maxevals=maxevals)
-@time "Vb2_HO" Vb2_HO =  get_jacobi_V2_matrix(Vb_of_r, E_max, Λ, μω_global; atol=atol, maxevals=maxevals)
+basis_ho = ho_basis_2B(E_max, Λ)
 
-@time "W_right" W_right = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=true)
-@time "W_left" W_left = get_W_matrix(basis, E_max, Λ, μ1ω1, μ2ω2; weights=false)
+@time "Va2_HO" Va2_HO =  get_jacobi_V2_matrix(Va_of_r, basis_ho, μω_global; atol=atol, maxevals=maxevals)
+@time "Vb2_HO" Vb2_HO =  get_jacobi_V2_matrix(Vb_of_r, basis_ho, μω_global; atol=atol, maxevals=maxevals)
+
+@time "W_right" W_right = get_W_matrix(basis, basis_ho, μ1ω1, μ2ω2; weights=true)
+@time "W_left" W_left = get_W_matrix(basis, basis_ho, μ1ω1, μ2ω2; weights=false)
 
 @time "Va2" Va2 = W_left * Va2_HO * transpose(W_right)
 @time "Vb2" Vb2 = W_left * Vb2_HO * transpose(W_right)
@@ -86,7 +88,7 @@ E_max = 40
 display(test_evals)
 
 # free memory
-Es = n1s = l1s = n2s = l2s = mask1 = mask2 = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
+basis = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
 GC.gc()
 
 exact = ComplexF64[]

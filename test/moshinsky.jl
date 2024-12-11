@@ -9,11 +9,11 @@ E_max = 30
 
 println("No of threads = ", Threads.nthreads())
 
-@time "Basis" Es, n1s, l1s, n2s, l2s = get_2p_basis(E_max, Λ)
+@time "Basis" basis = ho_basis_2B(E_max, Λ)
 
-println("Basis size = ", length(Es))
+println("Basis size = ", basis.dim)
 
-@time "Moshinsky brackets" U = Moshinsky_transform(Es, n1s, l1s, n2s, l2s, Λ)
+@time "Moshinsky brackets" U = Moshinsky_transform(basis)
 
 check = U' * U - I
 
