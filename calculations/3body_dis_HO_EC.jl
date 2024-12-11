@@ -26,8 +26,8 @@ n_max = max(maximum(basis.n1s), maximum(basis.n2s))
 
 println("Basis size = ", basis.dim)
 
-@time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s; mask=mask1(basis), μω_gen=μ1ω1, μ=μ1)
-@time "T2" T2 = get_sp_T_matrix(basis.n2s, basis.l2s; mask=mask2(basis), μω_gen=μ2ω2, μ=μ2)
+@time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s, [basis.n2s, basis.l2s]; μω_gen=μ1ω1, μ=μ1)
+@time "T2" T2 = get_sp_T_matrix(basis.n2s, basis.l2s, [basis.n1s, basis.l1s]; μω_gen=μ2ω2, μ=μ2)
 
 @time "Va" Va = get_jacobi_V1_matrix(Va_of_r, basis, μ1ω1)
 @time "Vb" Vb = get_jacobi_V2_matrix(Vb_of_r, basis, μω_global)
