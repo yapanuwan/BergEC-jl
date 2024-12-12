@@ -21,7 +21,7 @@ println("Constructing KE matrices")
 
 println("Constructing PE matrices")
 V1_elem(l, n1, n2) = Va * V_Gaussian(Ra, l, n1, n2; μω_gen=μω_gen)
-@time "V1" V1 = get_sp_V_matrix(V1_elem, basis.ns, basis.ls)
+@time "V1" V1 = get_sp_V_matrix(V1_elem, basis.ns, basis.ls; E_max=E_max)
 
 println("Calculating spectrum")
 @time "H" H = T1 + V1
