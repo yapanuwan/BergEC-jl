@@ -21,9 +21,6 @@ E_max = 40
 println("No of threads = ", Threads.nthreads())
 
 basis = ho_basis_2B(E_max, Λ)
-l_max = max(maximum(basis.l1s), maximum(basis.l2s))
-n_max = max(maximum(basis.n1s), maximum(basis.n2s))
-
 println("Basis size = ", basis.dim)
 
 @time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s, [basis.n2s, basis.l2s]; μω_gen=μ1ω1, μ=μ1)
