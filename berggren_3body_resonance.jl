@@ -52,7 +52,7 @@ end
     Hb = blockdiag(sparse.(Hb_blocks)...)
 end
 
-@time "T_cross" T_cross = get_2p_p1p2_matrix(length(ks), js, Λ, berg_bases, berg_bases, ws) ./ (2*μ)
+@time "T_cross" T_cross = get_2p_p1p2_matrix(length(ks), js, Λ, berg_bases, berg_bases, ks, ws) ./ (2*μ)
 
 E_max = 30
 μω_global = 0.5
