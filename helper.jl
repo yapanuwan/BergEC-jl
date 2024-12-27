@@ -48,3 +48,26 @@ function exportCSV(file::String, data, labels=nothing)
         end
     end
 end
+
+"c-orthonormalization via Gram-Schmidt"
+function gram_schmidt(vecs, ws, precision=1e-10, verbose=false)
+    function proj(ui, vi)
+        num = sum(vecs[ui] .* ws .* vecs[vi])
+        den = sum(vecs[ui] .* ws .* vecs[ui])
+        return (num / den) .* vecs[ui]
+    end
+    mask = ones(Bool, size(vecs)) # vectors to retain
+    for i in eachindex(vecs)
+        for j in findall(mask[1 : (i - 1)])
+            vecs[i] -= proj(j, i)
+        end
+        norm = sum(vecs[i] .* ws .* vecs[i])
+        verbose && println("Mag. of basis vector $i = $(abs(norm))")
+        if abs(norm) > precision
+            vecs[i] = vecs[i] ./ sqrt(norm)
+        else
+            mask[i] = false
+        end
+    end
+    return vecs[mask]
+end
