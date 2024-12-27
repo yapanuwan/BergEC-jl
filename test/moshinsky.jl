@@ -1,4 +1,4 @@
-println("### Test: U' * U == identity")
+println("### Test: transpose(U) * U == identity")
 
 using LinearAlgebra
 
@@ -15,7 +15,7 @@ println("Basis size = ", basis.dim)
 
 @time "Moshinsky brackets" U = Moshinsky_transform(basis)
 
-check = U' * U - I
+check = transpose(U) * U - I
 
 println("Maximum = ", maximum(abs.(check)))
 println("Norm = ", sum(check .* conj(check)))
