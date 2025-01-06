@@ -23,7 +23,7 @@ evals = eigvals(H_EC, N_EC)
 println("Eigenvalues with GEVP:")
 display(evals)
 
-ortho_basis = hcat(gram_schmidt(vecs, ws)...)
+ortho_basis = hcat(gram_schmidt!(vecs, ws)...)
 N_ortho = transpose(ortho_basis) * ws_mat * ortho_basis
 println("Norm matrix after Gram-Schmidt:")
 display(round.(N_ortho; digits=2)) # should be ≈I
@@ -53,7 +53,7 @@ println("Dimensionality before Gram-Schmidt = $(length(vecs))")
 println("Absolute singular values before Gram-Schmidt:")
 display(abs.(c_singular_values(vecs, ws)))
 
-ortho_vecs = gram_schmidt(vecs, ws)
+ortho_vecs = gram_schmidt!(vecs, ws; verbose=true)
 ortho_basis = hcat(ortho_vecs...)
 println("Dimensionality after Gram-Schmidt = $(length(ortho_vecs))")
 

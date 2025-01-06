@@ -49,25 +49,34 @@ function exportCSV(file::String, data, labels=nothing)
     end
 end
 
-"c-orthonormalization via Gram-Schmidt"
-function gram_schmidt(vecs, ws, precision=1e-10, verbose=false)
+"In-place c-orthonormalization via (modified) Gram-Schmidt. Most significant vectors determined by the singular values (compared to the threshold) are returned."
+function gram_schmidt!(vecs, ws, threshold=1e-5; verbose=false)
     c_product(i, j) = sum(vecs[i] .* ws .* vecs[j])
-    proj(i, j) = (c_product(i, j) / c_product(i, i)) .* vecs[i] # component of vec[i] in vec[j]
+    norm(i) = c_product(i, i)
+    proj(i, j) = (c_product(i, j) / norm(i)) .* vecs[i] # component of vec[i] in vec[j]
 
-    mask = ones(Bool, size(vecs)) # vectors to retain
+    # initial normalization
     for i in eachindex(vecs)
-        for j in findall(mask[1 : (i - 1)])
-            vecs[i] -= proj(j, i)
-        end
-        norm = c_product(i, i)
-        verbose && println("Mag. of basis vector $i = $(abs(norm))")
-        if abs(norm) > precision
-            vecs[i] = vecs[i] ./ sqrt(norm)
-        else
-            mask[i] = false
+        vecs[i] ./= sqrt(norm(i))
+    end
+
+    target_dim = c_rank(vecs, ws, threshold)
+
+    for i in eachindex(vecs)
+        for j in (i + 1):length(vecs)
+            vecs[j] .-= proj(i, j)
         end
     end
-    return vecs[mask]
+    
+    abs_norms = abs.(norm.(eachindex(vecs)))
+    verbose && println("Absolute norms = $(round.(abs_norms; sigdigits=1))")
+    selected_vecs_i = partialsortperm(abs_norms, 1:target_dim; rev=true)
+
+    for i in selected_vecs_i
+        vecs[i] ./= sqrt(norm(i))
+    end
+
+    return vecs[selected_vecs_i]
 end
 
 "Rank of a basis set (pre-normalized) under c-product"
