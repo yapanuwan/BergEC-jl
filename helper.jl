@@ -51,11 +51,9 @@ end
 
 "c-orthonormalization via Gram-Schmidt"
 function gram_schmidt(vecs, ws, precision=1e-10, verbose=false)
-    function proj(ui, vi)
-        num = sum(vecs[ui] .* ws .* vecs[vi])
-        den = sum(vecs[ui] .* ws .* vecs[ui])
-        return (num / den) .* vecs[ui]
-    end
+    c_product(i, j) = sum(vecs[i] .* ws .* vecs[j])
+    proj(i, j) = (c_product(i, j) / c_product(i, i)) .* vecs[i] # component of vec[i] in vec[j]
+
     mask = ones(Bool, size(vecs)) # vectors to retain
     for i in eachindex(vecs)
         for j in findall(mask[1 : (i - 1)])
@@ -73,9 +71,12 @@ function gram_schmidt(vecs, ws, precision=1e-10, verbose=false)
 end
 
 "Rank of a basis set (pre-normalized) under c-product"
-function c_rank(vecs, ws, threshold=1e-8)
+c_rank(vecs, ws, threshold=1e-8) = count(abs.(c_singular_values(vecs, ws)) .> threshold)
+
+"Singular values of a basis set (pre-normalized) under c-product"
+function c_singular_values(vecs, ws)
     basis = hcat(vecs...)
     N = transpose(basis) * spdiagm(ws) * basis
-    abs_singular_values = eigvals(N) .|> abs .|> sqrt
-    return count(abs_singular_values .> threshold)
+    singular_values = eigvals(N) .|> complex .|> sqrt
+    return singular_values
 end

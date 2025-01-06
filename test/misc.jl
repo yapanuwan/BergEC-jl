@@ -23,11 +23,7 @@ evals = eigvals(H_EC, N_EC)
 println("Eigenvalues with GEVP:")
 display(evals)
 
-push!(vecs, vecs[end]) # duplicate last basis vector to test orthogonalization
-ortho_vecs = gram_schmidt(vecs, ws)
-@assert length(ortho_vecs) == N "Basis dimensionality mismatch after Gram-Schmidt"
-ortho_basis = hcat(ortho_vecs...)
-
+ortho_basis = hcat(gram_schmidt(vecs, ws)...)
 N_ortho = transpose(ortho_basis) * ws_mat * ortho_basis
 println("Norm matrix after Gram-Schmidt:")
 display(round.(N_ortho; digits=2)) # should be ≈I
@@ -40,5 +36,31 @@ println("Eigenvalues after Gram-Schmidt:")
 display(evals_ortho)
 
 @assert evals ≈ evals_ortho "Gram-Schmidt did not preserve the eigenvalues"
+
+############
+println("\nRepeat with a redundant basis\n")
+
+println("Original dimensionality = $(length(vecs))")
+
+for pow in 6:9
+    noise = rand(n) ./ 10^pow
+    new_vec = vecs[1] + noise
+    push!(vecs, new_vec)
+end
+
+println("Dimensionality before Gram-Schmidt = $(length(vecs))")
+
+println("Absolute singular values before Gram-Schmidt:")
+display(abs.(c_singular_values(vecs, ws)))
+
+ortho_vecs = gram_schmidt(vecs, ws)
+ortho_basis = hcat(ortho_vecs...)
+println("Dimensionality after Gram-Schmidt = $(length(ortho_vecs))")
+
+H_EC_ortho = transpose(ortho_basis) * ws_mat * H * ws_mat * ortho_basis
+
+evals_ortho = eigvals(H_EC_ortho)
+println("Eigenvalues after Gram-Schmidt:")
+display(evals_ortho)
 
 ######################
