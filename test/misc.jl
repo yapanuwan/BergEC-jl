@@ -50,9 +50,6 @@ end
 
 println("Dimensionality before Gram-Schmidt = $(length(vecs))")
 
-println("Absolute singular values before Gram-Schmidt:")
-display(abs.(c_singular_values(vecs, ws)))
-
 ortho_vecs = gram_schmidt!(vecs, ws; verbose=true)
 ortho_basis = hcat(ortho_vecs...)
 println("Dimensionality after Gram-Schmidt = $(length(ortho_vecs))")
@@ -62,5 +59,7 @@ H_EC_ortho = transpose(ortho_basis) * ws_mat * H * ws_mat * ortho_basis
 evals_ortho = eigvals(H_EC_ortho)
 println("Eigenvalues after Gram-Schmidt:")
 display(evals_ortho)
+
+@assert isapprox(evals, evals_ortho; atol=1e-3) "Gram-Schmidt did not approximately preserve the eigenvalues"
 
 ######################
