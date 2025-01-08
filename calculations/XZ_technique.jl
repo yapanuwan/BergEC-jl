@@ -1,4 +1,5 @@
 using LinearAlgebra, Plots
+include("../helper.jl")
 include("../ho_basis.jl")
 include("../p_space.jl")
 
@@ -36,14 +37,14 @@ for (j, c) in enumerate(train_cs)
     EC_basis[:, j] = evecs[:, i]
 end
 
-N_EC = transpose(EC_basis) * EC_basis
+EC_basis = gram_schmidt!(EC_basis)
 
 for (j, c) in enumerate(target_cs)
     exact_E[j] = quick_pole_E((p, q) -> c*(V1*g0(R1, p, q) + V2*g0(R2, p, q)), μ; cs_angle=0.5)
 
     H = T + c .* V
     H_EC = transpose(EC_basis) * H * EC_basis
-    evals = eigvals(H_EC, N_EC)
+    evals = eigvals(H_EC)
     i = argmin(abs.(evals .- exact_E[j]))
     extrapolate_E[j] = evals[i]
 end

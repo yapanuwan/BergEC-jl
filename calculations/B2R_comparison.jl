@@ -1,4 +1,5 @@
 using Plots
+include("../helper.jl")
 include("../p_space.jl")
 
 berggren_mesh = get_mesh([0, 0.4 - 0.15im, 0.8, 6], [128, 128, 128])
@@ -23,8 +24,8 @@ for mesh in (berggren_mesh, csm_mesh)
     end
 
     EC_basis = hcat(EC_basis, conj.(EC_basis)) # CA-EC
+    EC_basis = gram_schmidt!(EC_basis, w)
     EC_basis_w = EC_basis .* w
-    N_EC = transpose(EC_basis_w) * EC_basis
 
     extrapolate_points = range(0.78, 0.45, 7) # original: range(0.75, 0.40, 8)
 
@@ -36,7 +37,7 @@ for mesh in (berggren_mesh, csm_mesh)
 
         H = get_H_matrix(V_system(c), p, w)
         H_EC = transpose(EC_basis_w) * H * EC_basis
-        evals = eigvals(H_EC, N_EC)
+        evals = eigvals(H_EC)
         i = argmin(abs.(evals .- exact_E[j]))
         extrapolate_E[j] = evals[i]
     end

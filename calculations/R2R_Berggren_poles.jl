@@ -33,7 +33,7 @@ for (j, c) in enumerate(training_points)
     EC_basis[:, j] = evecs[:, i]
 end
 
-N_EC = transpose(EC_basis) * EC_basis
+EC_basis = gram_schmidt!(EC_basis)
 
 extrapolate_points = range(0.62, 0.40, 6) # original: range(0.75, 0.40, 8)
 
@@ -47,7 +47,7 @@ for (j, c) in enumerate(extrapolate_points)
     H = get_H_matrix(V_system(c), p, w)
     H_berg = transpose(berg_basis_w) * H * berg_basis
     H_EC = transpose(EC_basis) * H_berg * EC_basis
-    evals = eigvals(H_EC, N_EC)
+    evals = eigvals(H_EC)
     i = argmin(abs.(evals .- exact_E[j]))
     extrapolate_E[j] = evals[i]
 end

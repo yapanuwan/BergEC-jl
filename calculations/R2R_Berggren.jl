@@ -1,4 +1,5 @@
 using Plots
+include("../helper.jl")
 include("../p_space.jl")
 
 # contour
@@ -27,15 +28,15 @@ ref_E = 0.2 - 0.1im
 exact_E = Vector{ComplexF64}(undef, length(extrapolate_points))
 extrapolate_E = Vector{ComplexF64}(undef, length(extrapolate_points))
 
+EC_basis = gram_schmidt!(EC_basis, w)
 EC_basis_w = EC_basis .* w
-N_EC = transpose(EC_basis_w) * EC_basis
 
 for (j, c) in enumerate(extrapolate_points)
     exact_E[j] = quick_pole_E(V_system(c))
 
     H = get_H_matrix(V_system(c), p, w)
     H_EC = transpose(EC_basis_w) * H * EC_basis
-    evals = eigvals(H_EC, N_EC)
+    evals = eigvals(H_EC)
     i = argmin(abs.(evals .- ref_E))
     global ref_E = evals[i]
     extrapolate_E[j] = evals[i]
