@@ -27,8 +27,10 @@ for c in training_c
     push!(training_vecs, evecs[:, nearestIndex(evals, current_E)])
 end
 
+println("Original EC dimensionality = $(length(training_vecs))")
+@time "Gram-Schmidt" training_vecs = gram_schmidt!(training_vecs; verbose=true) # orthonormalization
+
 EC_basis = hcat(training_vecs...)
-N_EC = transpose(EC_basis) * EC_basis
 H0_EC = transpose(EC_basis) * H0 * EC_basis
 V_EC = transpose(EC_basis) * V * EC_basis
 
@@ -42,7 +44,7 @@ for c in extrapolating_c
 
     # extrapolation
     H_EC = H0_EC + c .* V_EC
-    evals = eigvals(H_EC, N_EC)
+    evals = eigvals(H_EC)
     push!(extrapolated, nearest(evals, current_E))
 end
 
