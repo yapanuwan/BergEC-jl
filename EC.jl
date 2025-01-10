@@ -1,4 +1,4 @@
-using SparseArrays, LinearAlgebra, Arpack
+using SparseArrays, LinearAlgebra, Arpack, Plots
 include("helper.jl")
 
 "EC model for a Hamiltonian family H(c) = H0 + c * H1"

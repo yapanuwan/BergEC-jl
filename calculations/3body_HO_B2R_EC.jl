@@ -1,4 +1,3 @@
-using Plots
 include("../EC.jl")
 
 training_ref = -0.72763
