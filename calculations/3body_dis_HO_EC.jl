@@ -1,6 +1,5 @@
-using Arpack, SparseArrays, LRUCache
-using DelimitedFiles, Plots
 include("../ho_basis.jl")
+include("../EC.jl")
 
 Λ = 0
 m = 1.0
@@ -31,62 +30,16 @@ println("Basis size = ", basis.dim)
 
 @time "Ha" Ha = T1 + T2 + Va
 @time "Eigenvalues" target_evals, _ = eigs(Ha, nev=5, ncv=50, which=:SR, maxiter=5000, tol=1e-5, ritzvec=false, check=1)
-
 display(target_evals)
-
-# free memory
-basis = T1 = T2 = V1_cache = V_relative_cache = V1 = V_relative = U = V2 = nothing
-GC.gc()
 
 training_c = [-0.5, -0.65, -0.8, -1, -1.2]
 extrapolating_c = [0.8, 0.6, 0.4, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
 
-current_E = -0.5173809356244544
+ref_E = -0.5173809356244544
 
-exact = ComplexF64[]
-training = ComplexF64[]
-extrapolated = ComplexF64[]
-training_vecs = Vector{ComplexF64}[]
+EC = affine_EC(Ha, Vb)
+train!(EC, training_c; ref_eval=ref_E, CAEC=true) # try CAEC=false !!!
+extrapolate!(EC, extrapolating_c)
 
-for c in training_c
-    print("Training for c = $c: ")
-    H = Ha + c .* Vb
-    evals, evecs = eigs(H, nev=3, ncv=24, which=:SR, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
-
-    global current_E = nearest(evals, current_E)
-    println(current_E)
-    push!(training, current_E)
-    push!(training_vecs, evecs[:, nearestIndex(evals, current_E)])
-end
-
-training_vecs = vcat(training_vecs, conj(training_vecs)) # CA-EC
-println("Original EC dimensionality = $(length(training_vecs))")
-@time "Gram-Schmidt" training_vecs = gram_schmidt!(training_vecs; verbose=true) # orthonormalization
-
-EC_basis = hcat(training_vecs...)
-Ha_EC = transpose(EC_basis) * Ha * EC_basis
-Vb_EC = transpose(EC_basis) * Vb * EC_basis
-
-current_E = -0.3005521915662689 - 0.13612069020686351im
-
-for c in extrapolating_c
-    print("Extrapolating for c = $c: ")
-    H = Ha + c .* Vb
-    evals, evecs = eigs(H, nev=3, ncv=24, which=:SR, maxiter=5000, tol=1e-5, ritzvec=true, check=1)
-
-    global current_E = nearest(evals, current_E)
-    println(current_E)
-    push!(exact, current_E)
-
-    # extrapolation
-    H_EC = Ha_EC + c .* Vb_EC
-    evals = eigvals(H_EC)
-    push!(extrapolated, nearest(evals, current_E))
-end
-
-# exportCSV("temp/dis_HO_B2R.csv", (training, exact, extrapolated), ("training", "exact", "extrapolated"))
-
-scatter(real.(training),imag.(training), label="training")
-scatter!(real.(exact),imag.(exact), label="exact")
-scatter!(real.(extrapolated),imag.(extrapolated), label="extrapolated")
-savefig("temp/dis_HO_B2R.pdf")
+exportCSV(EC, "temp/dis_HO_B2R.csv")
+plot(EC, "temp/dis_HO_B2R.pdf")

@@ -23,18 +23,18 @@ end
 If a list is provided for ref_eval, they are used as reference values for picking the closest eigenvalues at each sampling point.
 If a single number is provided for ref_eval, it is used as a reference for the first point, and the previous eigenvalue is used as the reference for each successive point.
 Set orthonormalize_threshold=0 to skip Gram-Schmidt orthonormalization and use GEVP. Otherwise this value is used as the threshold for dropping redundant vectors."
-function train!(EC::affine_EC, c_vals; ref_eval=nothing, orthonormalize_threshold=1e-5, CAEC=false, verbose=true, tol=1e-5)
+function train!(EC::affine_EC, c_vals; ref_eval=-10.0, orthonormalize_threshold=1e-5, CAEC=false, verbose=true, tol=1e-5)
     training_vecs = Vector{ComplexF64}[]
-    current_E = -10.0 # randomly chosen reference value
 
     for c in c_vals
         verbose && println("Training for c = $c")
 
+        global current_E
         if ref_eval isa Number
             current_E = ref_eval
             ref_eval = nothing
         elseif !isnothing(ref_eval)
-            current_E = pop!(ref_eval)
+            current_E = popfirst!(ref_eval)
         end
 
         H = EC.H0 + c .* EC.H1
@@ -64,22 +64,21 @@ function train!(EC::affine_EC, c_vals; ref_eval=nothing, orthonormalize_threshol
     EC.trained = true
 end
 
-"Extrapolate using a train EC model for a given range of c values
+"Extrapolate using a trained EC model for a given range of c values
 If a list is provided for ref_eval, they are used as reference values for picking the closest eigenvalues at each point.
 If a single number is provided for ref_eval, it is used as a reference for the first point, and the previous eigenvalue is used as the reference for each successive point."
-function extrapolate!(EC::affine_EC, c_vals; ref_eval=nothing, verbose=true, tol=1e-5)
+function extrapolate!(EC::affine_EC, c_vals; ref_eval=EC.training_E[end], verbose=true, tol=1e-5)
     @assert EC.trained "EC model must be trained using train() before extrapolation"
-
-    current_E = -10.0 # randomly chosen reference value
 
     for c in c_vals
         verbose && println("Extact solution for c = $c")
 
+        global current_E
         if ref_eval isa Number
             current_E = ref_eval
             ref_eval = nothing
         elseif !isnothing(ref_eval)
-            current_E = pop!(ref_eval)
+            current_E = popfirst!(ref_eval)
         end
 
         H = EC.H0 + c .* EC.H1
