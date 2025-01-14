@@ -1,12 +1,12 @@
-using Plots
+include("../EC.jl")
 include("../helper.jl")
 include("../p_space.jl")
 
 # contour
 p, w = get_mesh([0, 0.4 - 0.15im, 0.8, 6], [128, 128, 128])
 
-# ResonanceEC: Eq. (20)
-V_system(c) = (p, q) -> c*(-5*g0(sqrt(3), p, q) + 2*g0(sqrt(10), p, q))
+μ = 0.5
+V_system(c) = (p, q) -> c*(-5*g0(sqrt(3), p, q) + 2*g0(sqrt(10), p, q)) # ResonanceEC: Eq. (20)
 
 # generating a Berggren basis with a pole using the same system
 basis_c = 0.6
@@ -16,48 +16,18 @@ N_berg = sqrt.(diag(transpose(berg_basis .* w) * berg_basis))
 berg_basis = berg_basis ./ transpose(N_berg)
 berg_basis_w = berg_basis .* w
 
-training_points = range(1.1, 0.9, 5) # original: range(1.35, 0.9, 5)
+H0 = transpose(berg_basis_w) * get_T_matrix(p, μ) * berg_basis
+V = transpose(berg_basis_w) * get_V_matrix(V_system(1), p, w) * berg_basis
 
-training_E = Vector{ComplexF64}(undef, length(training_points))
-EC_basis = Matrix{ComplexF64}(undef, length(p), length(training_points))
+training_c = range(1.1, 0.9, 5) # original: range(1.35, 0.9, 5)
+extrapolating_c = range(0.78, 0.45, 7) # original: range(0.75, 0.40, 8)
 
-# training
-for (j, c) in enumerate(training_points)
-    H = get_H_matrix(V_system(c), p, w)
-    H_berg = transpose(berg_basis_w) * H * berg_basis
-    evals, evecs = eigen(H_berg)
-    i = argmin(real.(evals))
-#    i = identify_pole_i(basis_p, evals)
-    training_E[j] = evals[i]
-    EC_basis[:, j] = evecs[:, i]
-end
+training_ref = -0.26
+extrapolating_ref = [quick_pole_E(V_system(c)) for c in extrapolating_c]
 
-EC_basis = hcat(EC_basis, conj.(EC_basis)) # CA-EC
-EC_basis = gram_schmidt!(EC_basis)
+EC = affine_EC(H0, V)
+train!(EC, training_c; ref_eval=training_ref, CAEC=true)
+extrapolate!(EC, extrapolating_c; ref_eval=extrapolating_ref)
 
-extrapolate_points = range(0.78, 0.45, 7) # original: range(0.75, 0.40, 8)
-
-exact_E = Vector{ComplexF64}(undef, length(extrapolate_points))
-extrapolate_E = Vector{ComplexF64}(undef, length(extrapolate_points))
-
-# extrapolating
-for (j, c) in enumerate(extrapolate_points)
-    exact_E[j] = quick_pole_E(V_system(c))
-
-    H = get_H_matrix(V_system(c), p, w)
-    H_berg = transpose(berg_basis_w) * H * berg_basis
-    H_EC = transpose(EC_basis) * H_berg * EC_basis
-    evals = eigvals(H_EC)
-    i = argmin(abs.(evals .- exact_E[j]))
-    extrapolate_E[j] = evals[i]
-end
-
-exportCSV("temp/2b_GSM_B2R.csv", (training_E, exact_E, extrapolate_E), ("training", "exact", "extrapolated"))
-
-scatter(real.(training_E), imag.(training_E), label="training")
-scatter!(real.(exact_E), imag.(exact_E), label="exact")
-scatter!(real.(extrapolate_E), imag.(extrapolate_E), label="extrapolated")
-scatter!(real.(basis_E), imag.(basis_E), m=:x, label="Berggren basis")
-xlims!(0,0.3)
-ylims!(-0.120,0.020)
-savefig("temp/2b_GSM_B2R.pdf")
+exportCSV(EC, "temp/2b_GSM_B2R.csv")
+plot(EC, "temp/2b_GSM_B2R.pdf"; basis_points=basis_E, xlims=(0, 0.3), ylims=(-0.120, 0.020))

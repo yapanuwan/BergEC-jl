@@ -3,8 +3,8 @@ include("helper.jl")
 
 "EC model for a Hamiltonian family H(c) = H0 + c * H1"
 mutable struct affine_EC
-    H0::SparseMatrixCSC{ComplexF64}
-    H1::SparseMatrixCSC{ComplexF64}
+    H0::AbstractMatrix{ComplexF64}
+    H1::AbstractMatrix{ComplexF64}
     weights::Vector{ComplexF64}
     trained::Bool
 
@@ -16,7 +16,7 @@ mutable struct affine_EC
     exact_E::Vector{ComplexF64}
     extrapolated_E::Vector{ComplexF64}
 
-    affine_EC(H0::SparseMatrixCSC{ComplexF64}, H1::SparseMatrixCSC{ComplexF64}, weights::Vector{ComplexF64}=ones(ComplexF64, size(H0, 1))) = new(H0, H1, weights, false, nothing, nothing, nothing, ComplexF64[], ComplexF64[], ComplexF64[])
+    affine_EC(H0::AbstractMatrix{ComplexF64}, H1::AbstractMatrix{ComplexF64}, weights::Vector{ComplexF64}=ones(ComplexF64, size(H0, 1))) = new(H0, H1, weights, false, nothing, nothing, nothing, ComplexF64[], ComplexF64[], ComplexF64[])
 end
 
 "Train an EC model for a given range of c values.
@@ -67,7 +67,7 @@ end
 "Extrapolate using a trained EC model for a given range of c values
 If a list is provided for ref_eval, they are used as reference values for picking the closest eigenvalues at each point.
 If a single number is provided for ref_eval, it is used as a reference for the first point, and the previous eigenvalue is used as the reference for each successive point."
-function extrapolate!(EC::affine_EC, c_vals; ref_eval=EC.training_E[end], verbose=true, tol=1e-5)
+function extrapolate!(EC::affine_EC, c_vals; ref_eval=EC.training_E[end], verbose=true, tol=1e-5, precalculated_exact_E=nothing)
     @assert EC.trained "EC model must be trained using train() before extrapolation"
 
     for c in c_vals
@@ -81,10 +81,14 @@ function extrapolate!(EC::affine_EC, c_vals; ref_eval=EC.training_E[end], verbos
             current_E = popfirst!(ref_eval)
         end
 
-        H = EC.H0 + c .* EC.H1
-
-        evals, _ = eigs(H, sigma=current_E, maxiter=5000, tol=tol, ritzvec=false, check=1)
-        current_E = nearest(evals, current_E)
+        if isnothing(precalculated_exact_E)
+            verbose && println("Extact solution for c = $c")
+            H = EC.H0 + c .* EC.H1
+            evals, _ = eigs(H, sigma=current_E, maxiter=5000, tol=tol, ritzvec=false, check=1)
+            current_E = nearest(evals, current_E)
+        else
+            current_E = popfirst!(precalculated_exact_E)
+        end
 
         push!(EC.exact_E, current_E)
 
@@ -101,9 +105,16 @@ end
 exportCSV(EC::affine_EC, filename) = exportCSV(filename, (EC.training_E, EC.exact_E, EC.extrapolated_E), ("training", "exact", "extrapolated"))
 
 "Plot EC data and optionally save figure to a file"
-function plot(EC::affine_EC, save_fig_filename=nothing)
+function plot(EC::affine_EC, save_fig_filename=nothing; basis_points=nothing, basis_contour=nothing, xlims=nothing, ylims=nothing)
     scatter(real.(EC.training_E), imag.(EC.training_E), label="training")
     scatter!(real.(EC.exact_E), imag.(EC.exact_E), label="exact")
     scatter!(real.(EC.extrapolated_E), imag.(EC.extrapolated_E), label="extrapolated")
+
+    isnothing(basis_points) || scatter!(real.(basis_points), imag.(basis_points), m=:x, label="basis")
+    isnothing(basis_contour) || plot!(real.(basis_contour), imag.(basis_contour), label="contour")
+
+    isnothing(xlims) || xlims!(xlims...)
+    isnothing(ylims) || ylims!(ylims...)
+
     isnothing(save_fig_filename) || savefig(save_fig_filename)
 end
