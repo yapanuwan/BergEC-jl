@@ -1,5 +1,5 @@
 using SparseArrays, Arpack
-include("helper.jl")
+include("common.jl")
 include("p_space.jl")
 
 E_target = -0.3919

@@ -1,5 +1,5 @@
 include("../EC.jl")
-include("../helper.jl")
+include("../common.jl")
 include("../p_space.jl")
 
 # contour

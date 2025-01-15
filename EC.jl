@@ -1,5 +1,5 @@
 using SparseArrays, LinearAlgebra, Arpack, Plots
-include("helper.jl")
+include("common.jl")
 
 "EC model for a Hamiltonian family H(c) = H0 + c * H1"
 mutable struct affine_EC

@@ -1,5 +1,5 @@
 using SpecialFunctions, WignerSymbols
-include("helper.jl")
+include("common.jl")
 
 # Gaussian potentials in HO space
 inv_factorial(n) = Iterators.prod(inv.(1:n))
