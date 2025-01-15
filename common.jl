@@ -1,5 +1,7 @@
 using LinearAlgebra, DelimitedFiles, SparseArrays
 
+@enum coordinate_system jacobi src
+
 "Sum over array while minimizing catastrophic cancellation as much as possible"
 function better_sum(arr::Array{T}) where T<:Real
     pos_arr = arr[arr .> 0]

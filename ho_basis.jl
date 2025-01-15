@@ -237,10 +237,7 @@ function get_W_matrix(basis_p, basis::ho_basis_2B, μ1ω1, μ2ω2=μ1ω1; weight
     return sparse(W)
 end
 
-@enum coordinate_system jacobi src
-
-function get_3b_H_matrix(coord_system::coordinate_system, V_of_r, μω_global, E_max, Λ, m = 1.0; atol = 10^-5, maxevals = 10^5, verbose=true)
-
+function get_3b_H_matrix(coord_system::coordinate_system, V_of_r, μω_global, E_max, Λ, m=1.0, kinetic_part=true, potential_part=true; atol = 10^-5, maxevals = 10^5, verbose=true)
     if coord_system == jacobi
         μ1ω1 = μω_global * 1/2
         μ2ω2 = μω_global * 2
@@ -254,27 +251,27 @@ function get_3b_H_matrix(coord_system::coordinate_system, V_of_r, μω_global, E
     verbose || println("No of threads = ", Threads.nthreads())
 
     @time "Basis" basis = ho_basis_2B(E_max, Λ)
-
     verbose || println("Basis size = ", basis.dim)
 
-    verbose || println("Constructing KE matrices")
-    @time "T1" T1 = get_sp_T_matrix(basis.n1s, basis.l1s, [basis.n2s, basis.l2s]; μω_gen=μ1ω1, μ=μ1)
-    @time "T2" T2 = get_sp_T_matrix(basis.n2s, basis.l2s, [basis.n1s, basis.l1s]; μω_gen=μ2ω2, μ=μ2)
-    if coord_system == src
-        @time "T_cross" T_cross = get_2p_p1p2_matrix(basis, μ1ω1, μ2ω2; dtype=ComplexF64) ./ (2*μ)
-    else
-        T_cross = spzeros(basis.dim, basis.dim)
-    end
-    
-    verbose || println("Constructing PE matrices")
-    if coord_system == jacobi
-        @time "V" V = get_jacobi_V_matrix(V_of_r, basis, μ1ω1, μω_global; atol=atol, maxevals=maxevals)
-    elseif coord_system == src
-        @time "V" V = get_src_V_matrix(V_of_r, basis, μω, μω_global; atol=atol, maxevals=maxevals)
+    out = spzeros(basis.dim, basis.dim)
+
+    if kinetic_part
+        verbose || println("Constructing KE matrices")
+        @time "T1" out += get_sp_T_matrix(basis.n1s, basis.l1s, [basis.n2s, basis.l2s]; μω_gen=μ1ω1, μ=μ1)
+        @time "T2" out += get_sp_T_matrix(basis.n2s, basis.l2s, [basis.n1s, basis.l1s]; μω_gen=μ2ω2, μ=μ2)
+        if coord_system == src
+            @time "T_cross" out += get_2p_p1p2_matrix(basis, μ1ω1, μ2ω2; dtype=ComplexF64) ./ (2*μ)
+        end
     end
 
-    verbose || println("Adding up all matrices")
-    @time "H" H = T1 + T2 + T_cross + V
+    if potential_part
+        verbose || println("Constructing PE matrices")
+        if coord_system == jacobi
+            @time "V" out += get_jacobi_V_matrix(V_of_r, basis, μ1ω1, μω_global; atol=atol, maxevals=maxevals)
+        elseif coord_system == src
+            @time "V" out += get_src_V_matrix(V_of_r, basis, μω, μω_global; atol=atol, maxevals=maxevals)
+        end
+    end
 
-    return H
+    return out
 end
