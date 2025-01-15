@@ -72,8 +72,6 @@ function extrapolate!(EC::affine_EC, c_vals; ref_eval=EC.training_E[end], verbos
     @assert EC.trained "EC model must be trained using train() before extrapolation"
 
     for c in c_vals
-        verbose && println("Extact solution for c = $c")
-
         global current_E
 
         if isnothing(precalculated_exact_E)

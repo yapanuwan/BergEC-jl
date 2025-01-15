@@ -248,15 +248,15 @@ function get_3b_H_matrix(coord_system::coordinate_system, V_of_r, μω_global, E
         μ1 = μ2 = μ = m/2
     end
 
-    verbose || println("No of threads = ", Threads.nthreads())
+    verbose && println("No of threads = ", Threads.nthreads())
 
     @time "Basis" basis = ho_basis_2B(E_max, Λ)
-    verbose || println("Basis size = ", basis.dim)
+    verbose && println("Basis size = ", basis.dim)
 
     out = spzeros(basis.dim, basis.dim)
 
     if kinetic_part
-        verbose || println("Constructing KE matrices")
+        verbose && println("Constructing KE matrices")
         @time "T1" out += get_sp_T_matrix(basis.n1s, basis.l1s, [basis.n2s, basis.l2s]; μω_gen=μ1ω1, μ=μ1)
         @time "T2" out += get_sp_T_matrix(basis.n2s, basis.l2s, [basis.n1s, basis.l1s]; μω_gen=μ2ω2, μ=μ2)
         if coord_system == src
@@ -265,7 +265,7 @@ function get_3b_H_matrix(coord_system::coordinate_system, V_of_r, μω_global, E
     end
 
     if potential_part
-        verbose || println("Constructing PE matrices")
+        verbose && println("Constructing PE matrices")
         if coord_system == jacobi
             @time "V" out += get_jacobi_V_matrix(V_of_r, basis, μ1ω1, μω_global; atol=atol, maxevals=maxevals)
         elseif coord_system == src
