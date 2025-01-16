@@ -4,33 +4,7 @@ using LRUCache
 include("common.jl")
 include("math.jl")
 
-"1-body HO basis"
-struct ho_basis_1B
-    dim::Int # dimensionality of the basis
-    Es::Vector{Int}
-    ns::Vector{Int}
-    ls::Vector{Int}
-
-    function ho_basis_1B(E_max)
-        Es = Int[]
-        ns = Int[]
-        ls = Int[]
-    
-        # E = 2*n + l
-        for E in 0 : E_max
-            for n in 0 : E ÷ 2
-                l = E - 2*n
-                push!(Es, E)
-                push!(ns, n)
-                push!(ls, l)
-            end
-        end
-
-        return new(length(Es), Es, ns, ls)
-    end
-end
-
-"2-body HO basis"
+"2-body HO basis (used for 3-body systems without the CM DOF)"
 struct ho_basis_2B
     E_max::Int
     Λ::Int
