@@ -32,7 +32,7 @@ extrapolating_ref = [4.076662025307587-0.012709842443350328im,
     1.233088227541505-0.0003070320106485624im]
 
 EC = affine_EC(H0, Vp, weights)
-train!(EC, training_c; ref_eval=training_ref, CAEC=true)
+train!(EC, training_c; ref_eval=training_ref, CAEC=true, orthonormalize_threshold=0, pseudo_inv_rtol=1e-6)
 extrapolate!(EC, extrapolating_c; ref_eval=extrapolating_ref)
 
 exportCSV(EC, "temp/Berggren_B2R.csv")

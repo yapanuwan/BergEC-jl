@@ -23,7 +23,7 @@ end
 If a list is provided for ref_eval, they are used as reference values for picking the closest eigenvalues at each sampling point.
 If a single number is provided for ref_eval, it is used as a reference for the first point, and the previous eigenvalue is used as the reference for each successive point.
 Set orthonormalize_threshold=0 to skip Gram-Schmidt orthonormalization and use GEVP. Otherwise this value is used as the threshold for dropping redundant vectors."
-function train!(EC::affine_EC, c_vals; ref_eval=-10.0, orthonormalize_threshold=1e-5, CAEC=false, verbose=true, tol=1e-5)
+function train!(EC::affine_EC, c_vals; ref_eval=-10.0, orthonormalize_threshold=1e-5, CAEC=false, verbose=true, tol=1e-5, pseudo_inv_rtol=0)
     training_vecs = Vector{ComplexF64}[]
 
     for c in c_vals
@@ -59,6 +59,13 @@ function train!(EC::affine_EC, c_vals; ref_eval=-10.0, orthonormalize_threshold=
 
     if orthonormalize_threshold == 0
         EC.N_EC = transpose(EC_basis) * weights_mat * EC_basis
+        if pseudo_inv_rtol > 0
+            inv_N_EC = pinv(EC.N_EC; rtol=pseudo_inv_rtol)
+            @time "Square root of N" sqrt_inv_N_EC = sqrt(inv_N_EC)
+            EC.H0_EC = sqrt_inv_N_EC * EC.H0_EC * sqrt_inv_N_EC
+            EC.H1_EC = sqrt_inv_N_EC * EC.H1_EC * sqrt_inv_N_EC
+            EC.N_EC = nothing
+        end
     end
 
     EC.trained = true

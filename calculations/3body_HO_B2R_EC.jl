@@ -21,7 +21,7 @@ training_c = [2.0, 1.9, 1.8]
 extrapolating_c = 0.0 : 0.2 : 1.2
 
 EC = affine_EC(H0, Vp)
-train!(EC, training_c; ref_eval=training_ref, CAEC=true)
+train!(EC, training_c; ref_eval=training_ref, CAEC=true, orthonormalize_threshold=0, pseudo_inv_rtol=1e-6)
 extrapolate!(EC, extrapolating_c; ref_eval=extrapolating_ref)
 
 exportCSV(EC, "temp/HO_B2R.csv")

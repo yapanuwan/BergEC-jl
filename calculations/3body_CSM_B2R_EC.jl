@@ -32,7 +32,7 @@ exact_E = [4.077092809998592-0.01206085331850782im,
 1.2329696647679096-0.00019879325231064393im]
 
 EC = affine_EC(H0, Vp, weights)
-train!(EC, training_c; ref_eval=training_ref, CAEC=true)
+train!(EC, training_c; ref_eval=training_ref, CAEC=true, orthonormalize_threshold=0, pseudo_inv_rtol=1e-6)
 extrapolate!(EC, extrapolating_c; precalculated_exact_E=exact_E)
 
 exportCSV(EC, "temp/CSM_B2R.csv")
