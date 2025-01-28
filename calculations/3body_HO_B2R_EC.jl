@@ -28,7 +28,7 @@ extrapolating_ref = [4.076662025307587-0.012709842443350328im,
 training_c = [2.6, 2.4, 2.2, 2.0, 1.8]
 extrapolating_c = 0.0 : 0.2 : 1.2
 
-EC = affine_EC(H0, Vp)
+EC = affine_EC(H0, Vp; ensemble_size=32)
 train!(EC, training_c; ref_eval=training_ref, CAEC=true)
 extrapolate!(EC, extrapolating_c; ref_eval=extrapolating_ref)
 
