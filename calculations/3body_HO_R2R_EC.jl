@@ -6,7 +6,7 @@ V_of_r(r) = 2 * exp(-(r-3)^2 / (1.5)^2)
 m = 1.0
 
 μω_global = 0.5 * exp(-2im * pi / 9)
-E_max = 30
+E_max = 40
 
 T = get_3b_H_matrix(src, V_of_r, μω_global, E_max, Λ, m, true, false)
 V = get_3b_H_matrix(src, V_of_r, μω_global, E_max, Λ, m, false, true)

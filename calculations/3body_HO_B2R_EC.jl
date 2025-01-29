@@ -7,7 +7,7 @@ m = 1.0
 
 ϕ = 0.1
 μω_global = 0.5 * exp(-2im * ϕ)
-E_max = 36
+E_max = 40
 
 H0 = get_3b_H_matrix(jacobi, V_of_r, μω_global, E_max, Λ, m, true, true)
 
