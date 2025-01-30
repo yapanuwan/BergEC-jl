@@ -32,8 +32,8 @@ println("Basis size = ", basis.dim)
 @time "Eigenvalues" target_evals, _ = eigs(Ha, nev=5, ncv=50, which=:SR, maxiter=5000, tol=1e-5, ritzvec=false, check=1)
 display(target_evals)
 
-training_c = [-0.5, -0.65, -0.8, -1, -1.2]
-extrapolating_c = [0.8, 0.6, 0.4, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
+training_c = [-0.55, -0.7, -0.85, -1, -1.2]
+extrapolating_c = [0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
 
 ref_E = -0.5173809356244544
 
