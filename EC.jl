@@ -58,10 +58,17 @@ function train!(EC::affine_EC, c_vals; ref_eval=-10.0, CAEC=false, gram_schmidt_
     (EC.H0_EC, EC.H1_EC, EC.N_EC) = get_reduced_matrices(EC, training_vecs, gram_schmidt_threshold; verbose=true)
 
     for _ in 1:EC.ensemble_size
-        (H0_EC, H1_EC, N_EC) = get_reduced_matrices(EC, training_vecs, gram_schmidt_threshold, resample(length(training_vecs)); verbose=false)
-        push!(EC.H0_EC_ensemble, H0_EC)
-        push!(EC.H1_EC_ensemble, H1_EC)
-        push!(EC.N_EC_ensemble, N_EC)
+        subsample = resample(length(training_vecs))
+        if gram_schmidt_threshold > 0
+            (H0_EC, H1_EC, N_EC) = get_reduced_matrices(EC, training_vecs, gram_schmidt_threshold, subsample; verbose=false)
+            push!(EC.H0_EC_ensemble, H0_EC)
+            push!(EC.H1_EC_ensemble, H1_EC)
+            push!(EC.N_EC_ensemble, N_EC)
+        else
+            push!(EC.H0_EC_ensemble, EC.H0_EC[subsample, subsample])
+            push!(EC.H1_EC_ensemble, EC.H1_EC[subsample, subsample])
+            push!(EC.N_EC_ensemble, EC.N_EC[subsample, subsample])
+        end
     end
 
     EC.trained = true
