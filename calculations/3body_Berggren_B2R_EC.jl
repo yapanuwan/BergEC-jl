@@ -6,9 +6,9 @@ m = 1.0
 V_of_r(r) =  2 * exp(-(r-3)^2 / (1.5)^2)
 
 ϕ = 0.1
-vertices = [0, 2 * exp(-1im * ϕ), 3, 4]
-subdivisions = [15, 10, 10]
-jmax = 4
+vertices = [0, 4 * exp(-1im * ϕ), 5, 6]
+subdivisions = [40, 12, 15]
+jmax = 6
 
 E_max = 40
 μω_global = 0.5
