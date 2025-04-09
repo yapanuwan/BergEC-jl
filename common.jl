@@ -2,6 +2,9 @@ using LinearAlgebra, DelimitedFiles, SparseArrays
 
 @enum coordinate_system jacobi src
 
+"Square root function with the branch cut along the postive real axis"
+new_sqrt(x::Number)::ComplexF64 = im * sqrt(complex(-x))
+
 "Sum over array while minimizing catastrophic cancellation as much as possible"
 function better_sum(arr::Array{T}) where T<:Real
     pos_arr = arr[arr .> 0]
