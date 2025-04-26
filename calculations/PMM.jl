@@ -69,3 +69,9 @@ end
 scatter(real.(data_E), imag.(data_E), label="training", title="PMM", xlabel="Re E", ylabel="Im E")
 scatter!(real.(exact_E), imag.(exact_E), label="exact", m=:+)
 scatter!(real.(extrapolated_E), imag.(extrapolated_E), label="predicted", m=:x)
+
+# export results
+using DataFrames, CSV
+df = DataFrame(c=all_c, re_E=real.(exact_E), im_E=imag.(exact_E))
+#pushfirst!(df, (c0, 0, 0)) # add the threshold
+CSV.write("temp/PMM.csv", df)
