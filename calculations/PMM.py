@@ -3,13 +3,13 @@ import pandas as pd
 import torch
 
 #%%
-df = pd.read_csv('../temp/PMM.csv')
+df = pd.read_csv('../temp/2body_data.csv')
 df['E'] = df['re_E'] + 1j * df['im_E']
-train_data = df[abs(df['im_E']) < 1e-5]
-target_data = df[abs(df['im_E']) > 1e-5]
+train_data = df[df['re_E'] < 0]
+target_data = df[df['re_E'] > 0]
 
-train_cs = torch.tensor(train_data['c'], dtype=torch.float64)
-train_Es = torch.tensor(train_data['E'], dtype=torch.complex128)
+train_cs = torch.tensor(train_data['c'].to_numpy(), dtype=torch.float64)
+train_Es = torch.tensor(train_data['E'].to_numpy(), dtype=torch.complex128)
 
 #%%
 # hyperparameters
