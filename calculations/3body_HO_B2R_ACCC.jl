@@ -27,7 +27,7 @@ extrapolating_ref = [4.076662025307587-0.012709842443350328im,
     1.7164583929199813-0.0005455212208182736im,
     1.233088227541505-0.0003070320106485624im]
 
-training_c = [2.6, 2.4, 2.2, 2.0, 1.8]
+training_c = range(2.8, 1.8, 5)
 extrapolating_c = 0.0 : 0.2 : 1.2
 
 EC = affine_EC(H0, Vp)
@@ -64,3 +64,5 @@ scatter(real.(EC.training_E), imag.(EC.training_E), label="training")
 scatter!(real.(EC.exact_E), imag.(EC.exact_E), label="exact")
 scatter!(real.(EC.extrapolated_E), imag.(EC.extrapolated_E), label="CAEC", m=:x)
 scatter!(real.(extrapolated_E), imag.(extrapolated_E), label="ACCC", m=:+)
+title!("3-body extrapolation with $(length(training_c)) training points")
+savefig("temp/3body_HO_B2R_ACCC-$(length(training_c)).pdf")
