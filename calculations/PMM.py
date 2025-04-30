@@ -135,8 +135,8 @@ fig, ax = plt.subplots(figsize=(8, 8))
 ax.scatter(np.real(train_data['k']), np.imag(train_data['k']), label='training')
 ax.scatter(np.real(target_data['k']), np.imag(target_data['k']), label='target')
 sc = ax.scatter([], [], marker='x', label='predicted')  # Placeholder for predicted eigenvalues
-ax.set_xlim(-1, 1)  # Adjust limits as needed
-ax.set_ylim(-1, 1)  # Adjust limits as needed
+ax.set_xlim(-0.6, 0.6)  # Adjust limits as needed
+ax.set_ylim(-0.75, 0.75)  # Adjust limits as needed
 ax.set_xlabel('Re(k)')
 ax.set_ylabel('Im(k)')
 ax.legend()
