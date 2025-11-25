@@ -1,10 +1,10 @@
 using Plots
 
-include("../EC.jl")
-include("../ho_basis.jl")
-include("../p_space.jl")
+include("../../EC.jl")
+include("../../ho_basis.jl")
+include("../../p_space.jl")
 
-angle = 0.47 * pi
+angle = 0.47 * pi # DOESN'T WORK WITHOUT ROTATION
 μω_gen = 0.5 * exp(-1im * angle)
 μ = 0.5
 l = 0
@@ -36,4 +36,4 @@ hline!([0], color=:red, label="continuum")
 xlabel!("Re(E)")
 ylabel!("Im(E)")
 plot!(legend=:bottomleft)
-savefig("temp/XZ.pdf")
+savefig("temp/2b_HO_XZ.pdf")

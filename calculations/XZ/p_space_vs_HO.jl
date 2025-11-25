@@ -1,8 +1,8 @@
 using Plots
 
-include("../EC.jl")
-include("../ho_basis.jl")
-include("../p_space.jl")
+include("../../EC.jl")
+include("../../ho_basis.jl")
+include("../../p_space.jl")
 
 function solve_E(H0, H1, c_vals, near_E)
     out_E = ComplexF64[]
@@ -71,4 +71,4 @@ scatter(real.(HO_Es), imag.(HO_Es), label="HO basis", marker=:circle, color=:blu
 scatter!(real.(p_space_Es), imag.(p_space_Es), label="p-space", marker=:circle, color=:red)
 xlabel!("Re(E)")
 ylabel!("Im(E)")
-savefig("temp/p_space_vs_HO.pdf")
+savefig("temp/2b_p_space_vs_HO.pdf")
