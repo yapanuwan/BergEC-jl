@@ -4,8 +4,8 @@ include("../../EC.jl")
 include("../../ho_basis.jl")
 include("../../p_space.jl")
 
-angle = 0.47 * pi # DOESN'T WORK WITHOUT ROTATION
-μω_gen = 0.5 * exp(-1im * angle)
+angle = 0.25 * pi # DOESN'T WORK WITHOUT ROTATION
+μω_gen = 0.5 * exp(-2im * angle)
 μ = 0.5
 l = 0
 V1 = -5
